@@ -1,7 +1,8 @@
 import { expect, test } from '../support/fixtures';
 import { registerUsers } from '../support/api';
 import { demo, uniq } from '../support/env';
-import { composer, distanceFromBottom, openChat, send, sidebar, topMenu } from '../support/ui';
+import type { Locator } from '@playwright/test';
+import { composer, detailsPanel, distanceFromBottom, openChat, send, sidebar, topMenu } from '../support/ui';
 
 /** Two people in two browsers (2.5). */
 
@@ -144,24 +145,32 @@ test('a message sent before the history has loaded stays in the list (slow histo
   await expect(page.locator('[data-index]')).toHaveCount(1);
 });
 
-test('the right sidebar collapses on desktop, stays collapsed after reload, and opens as a drawer on narrow screens', async ({ signIn }) => {
+test('layout: rooms and contacts on the left (collapsible, remembered), chat in the centre, details on the right', async ({ signIn }) => {
   const page = await signIn(demo('carol').email, demo('carol').password);
   await openChat(page, '#general');
-  const toggle = page.getByRole('button', { name: 'Rooms & people' });
+  const toggle = page.getByRole('button', { name: 'Rooms & contacts' });
+
+  // Wireframe order (spec 4.1): rooms + contacts | chat | room info + members.
+  const x = async (l: Locator) => (await l.boundingBox())!.x;
+  const chat = page.getByRole('heading', { level: 2, name: '#general' });
+  expect(await x(sidebar(page))).toBeLessThan(await x(chat));
+  expect(await x(chat)).toBeLessThan(await x(detailsPanel(page)));
 
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(sidebar(page)).toBeHidden();
+  await expect(detailsPanel(page)).toBeVisible(); // only the left column collapses
 
   await page.reload();
-  await expect(page.getByRole('heading', { level: 2, name: '#general' })).toBeVisible();
+  await expect(chat).toBeVisible();
   await expect(sidebar(page)).toBeHidden();
 
-  // Narrow screens ignore the desktop collapse: the button opens the drawer, Escape closes it.
+  // Narrow screens ignore the desktop collapse: one drawer with rooms, contacts and details.
   await page.setViewportSize({ width: 700, height: 800 });
   await toggle.click();
   await expect(sidebar(page)).toBeVisible();
+  await expect(detailsPanel(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(sidebar(page)).toBeHidden();
 

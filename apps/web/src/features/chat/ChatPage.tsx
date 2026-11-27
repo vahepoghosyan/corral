@@ -24,7 +24,7 @@ function useMediaQuery(query: string) {
   return matches;
 }
 
-/** Desktop collapse of the right column, remembered per browser (a view preference only). */
+/** Desktop collapse of the left column, remembered per browser (a view preference only). */
 function useCollapsed() {
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -45,14 +45,24 @@ function useCollapsed() {
   }, []);
   return [collapsed, toggle] as const;
 }
-const layout = 'grid h-full min-h-0 grid-cols-[minmax(0,1fr)_var(--spacing-side)] max-[900px]:grid-cols-1';
-/** Desktop with the right column collapsed (spec wireframe: "RIGHT SIDEBAR (collapsable)"): chat takes the full width. */
-const layoutCollapsed = 'grid h-full min-h-0 grid-cols-1';
-/** Right column (4.1.1): rooms + contacts, then room info and members. A drawer on narrow screens; collapsible on desktop. */
-const rightColumn =
-  'flex min-h-0 flex-col overflow-auto bg-panel max-[900px]:fixed max-[900px]:inset-y-0 max-[900px]:top-[var(--spacing-rail)] max-[900px]:right-0 max-[900px]:z-20 max-[900px]:w-[min(var(--spacing-side),92vw)] max-[900px]:shadow-modal max-[900px]:transition-[translate,visibility] max-[900px]:duration-200';
 
-/** Main screen: messages on the left; rooms, contacts and members on the right (spec 4.1.1). */
+/**
+ * Wireframe (spec 4.1): rooms + contacts on the left (collapsible), the chat in the centre,
+ * room info and members on the right. Narrow screens: the chat alone, with one drawer from
+ * the left that holds rooms, contacts and the chat details.
+ */
+const grid = {
+  three: 'grid h-full min-h-0 grid-cols-[var(--spacing-left)_minmax(0,1fr)_var(--spacing-context)]',
+  noLeft: 'grid h-full min-h-0 grid-cols-[minmax(0,1fr)_var(--spacing-context)]',
+  noChat: 'grid h-full min-h-0 grid-cols-[var(--spacing-left)_minmax(0,1fr)]',
+  narrow: 'grid h-full min-h-0 grid-cols-1',
+};
+const leftColumn = 'flex min-h-0 flex-col overflow-auto border-r border-line bg-panel';
+const drawer =
+  'fixed inset-y-0 top-[var(--spacing-rail)] left-0 z-20 w-[min(var(--spacing-side),92vw)] shadow-modal transition-[translate,visibility] duration-200';
+const rightColumn = 'min-h-0 overflow-auto border-l border-line bg-panel';
+
+/** Main screen (spec 4.1): rooms and contacts, the chat, then room info and members. */
 export function ChatPage() {
   const { params } = useLocation();
   const { chats, epoch, setActiveChat } = useAppData();
@@ -88,65 +98,73 @@ export function ChatPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [panelOpen, closePanel]);
 
-  // One button: on narrow screens it opens the drawer, on desktop it collapses/expands the column.
-  // Only with a chat open: its header holds the toggle, so the column can always be brought back.
-  const hidden = !!active && !narrow && collapsed;
+  // One button in the chat header: the drawer on narrow screens, the left column on desktop.
+  // The left column only collapses with a chat open, so the toggle is always there to bring it back.
+  const leftHidden = !!active && !narrow && collapsed;
   const onTogglePanel = narrow ? () => setPanelOpen((o) => !o) : toggleCollapsed;
   const expanded = narrow ? panelOpen : !collapsed;
 
-  const side = (extra?: React.ReactNode) => (
-    <>
-      {panelOpen && <div aria-hidden className="fixed inset-0 top-[var(--spacing-rail)] z-10 hidden bg-[rgb(13_18_18/45%)] max-[900px]:block" onClick={closePanel} />}
-      {/* Closed drawer: off-screen, invisible (so it takes no keyboard focus) and without its shadow. */}
-      <div
-        id="side-panel"
-        className={`${rightColumn} ${panelOpen ? '' : 'max-[900px]:invisible max-[900px]:translate-x-full max-[900px]:shadow-none'} ${hidden ? 'hidden' : ''}`}
-      >
-        <div className="hidden items-center justify-between border-b border-line px-4 py-2 max-[900px]:flex">
-          <span className="label">Rooms &amp; people</span>
-          <button type="button" className="btn-sm btn-quiet inline-grid size-8 place-items-center p-0" aria-label="Close rooms and people" onClick={closePanel}>
-            <Icon name="close" />
-          </button>
+  /** Rooms + contacts: the left column, or (narrow) a drawer that also carries the chat details. */
+  const left = (details?: React.ReactNode) =>
+    narrow ? (
+      <>
+        {panelOpen && <div aria-hidden className="fixed inset-0 top-[var(--spacing-rail)] z-10 bg-[rgb(13_18_18/45%)]" onClick={closePanel} />}
+        {/* Closed drawer: off-screen, invisible (so it takes no keyboard focus) and without its shadow. */}
+        <div id="side-panel" className={`${leftColumn} ${drawer} ${panelOpen ? '' : 'invisible -translate-x-full shadow-none'}`}>
+          <div className="flex items-center justify-between border-b border-line px-4 py-2">
+            <span className="label">Rooms &amp; contacts</span>
+            <button type="button" className="btn-sm btn-quiet inline-grid size-8 place-items-center p-0" aria-label="Close rooms and contacts" onClick={closePanel}>
+              <Icon name="close" />
+            </button>
+          </div>
+          <Sidebar activeId={active?.id ?? null} />
+          {details}
         </div>
+      </>
+    ) : (
+      <div id="side-panel" className={`${leftColumn} ${leftHidden ? 'hidden' : ''}`}>
         <Sidebar activeId={active?.id ?? null} />
-        {extra}
       </div>
-    </>
-  );
+    );
 
   if (!active) {
     return (
-      <div className={layout}>
+      <div className={narrow ? grid.narrow : grid.noChat}>
+        {left()}
         <main className="p-8 text-muted">
           {chats?.length === 0 ? 'You are not in any room yet. Join one from Public rooms or create your own.' : 'Select a chat.'}
         </main>
-        {side()}
       </div>
     );
   }
   return (
-    <div className={hidden ? layoutCollapsed : layout}>
-      <OpenChat key={`${active.id}:${epoch}`} chat={active} panelOpen={expanded} onTogglePanel={onTogglePanel} side={side} />
+    <div className={narrow ? grid.narrow : leftHidden ? grid.noLeft : grid.three}>
+      <OpenChat key={`${active.id}:${epoch}`} chat={active} narrow={narrow} panelOpen={expanded} onTogglePanel={onTogglePanel} left={left} />
     </div>
   );
 }
 
 function OpenChat({
   chat,
+  narrow,
   panelOpen,
   onTogglePanel,
-  side,
+  left,
 }: {
   chat: ChatSummaryDto;
+  narrow: boolean;
   panelOpen: boolean;
   onTogglePanel: () => void;
-  side: (extra: React.ReactNode) => React.ReactNode;
+  left: (details?: React.ReactNode) => React.ReactNode;
 }) {
   const info = useChatInfo(chat);
+  // Rendered once: in the right column on desktop, inside the drawer on narrow screens.
+  const details = <ContextPanel chat={chat} info={info} />;
   return (
     <>
+      {left(narrow ? details : undefined)}
       <ChatView chat={chat} info={info} panelOpen={panelOpen} onTogglePanel={onTogglePanel} />
-      {side(<ContextPanel chat={chat} info={info} />)}
+      {!narrow && <div className={rightColumn}>{details}</div>}
     </>
   );
 }
