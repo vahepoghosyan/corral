@@ -1,0 +1,69 @@
+name: Deploy
+
+# Self-hosted deploy to the Raspberry Pi (pm2 behind a Cloudflare Tunnel).
+# Runs on every push to main, which includes merging a pull request into main.
+# Secrets live on the Pi in ~/deploy-secrets/corral.env, never in the repo.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits for the running one instead of racing it.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  PUBLIC_URL: https://corral.vahepoghosyan.com
+  ENV_FILE: /home/poghova/deploy-secrets/corral.env
+  WEB_PORT: 3005 # Cloudflare Tunnel points here
+  API_PORT: 3010 # internal; must match PORT in corral.env
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          clean: false # keep node_modules/dist between runs; the live app runs from them
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build # PUBLIC_URL fills the canonical/Open Graph URLs in index.html
+
+      - name: Apply database migrations
+        working-directory: apps/api
+        run: |
+          set -a; source "$ENV_FILE"; set +a
+          node dist/database/migrate.js
+
+      - name: Restart app
+        run: |
+          NODE_BIN="$(command -v node)"
+          # Recreate (not just restart) so the processes always run from this workspace
+          # with the Node version installed above, even after a manual start elsewhere.
+          pm2 delete corral-api corral > /dev/null 2>&1 || true
+          pm2 start bash --name corral-api --cwd "$GITHUB_WORKSPACE/apps/api" -- \
+            -c "set -a; . '$ENV_FILE'; set +a; exec '$NODE_BIN' dist/main.js"
+          pm2 start bash --name corral --cwd "$GITHUB_WORKSPACE/apps/web" -- \
+            -c "export PATH='$(dirname "$NODE_BIN")':\$PATH VITE_API_PROXY=http://localhost:$API_PORT __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=.vahepoghosyan.com; exec npx vite preview --host 0.0.0.0 --port $WEB_PORT --strictPort"
+          pm2 save
+
+      - name: Health check
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fs "http://localhost:$WEB_PORT/api/health" | grep -q '"status":"ok"'; then
+              echo "Healthy after ${i}s"; exit 0
+            fi
+            sleep 1
+          done
+          echo "App did not become healthy within 30s"; pm2 logs corral-api --lines 40 --nostream; exit 1
