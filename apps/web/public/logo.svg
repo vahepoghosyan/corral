@@ -1,5 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 32" role="img" aria-label="Corral">
-  <rect width="32" height="32" rx="7" fill="#26302f"/>
-  <path d="M22.7 10.3A8.6 8.6 0 1 0 22.7 21.7" fill="none" stroke="#f0c02f" stroke-width="5" stroke-linecap="round"/>
-  <text x="42" y="24.5" fill="#f0c02f" font-family="'Barlow Condensed', 'Arial Narrow', sans-serif" font-weight="700" font-size="24" letter-spacing="1.5">CORRAL</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 37" role="img" aria-label="Corral">
+  <rect width="70" height="37" rx="8" fill="#26302f"/>
+  <g transform="translate(8 6)">
+    <g fill="none" stroke="#f0c02f">
+      <path d="M19.08 6.59A9.5 9.5 0 1 0 19.08 18.81" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="11.8" cy="12.7" r="4.7" stroke-width="3.3"/>
+    </g>
+    <text x="21.2" y="19" fill="#f0c02f" font-family="'Barlow Condensed', 'Arial Narrow', sans-serif" font-weight="700" font-size="24" letter-spacing="0.3">rral</text>
+  </g>
 </svg>
