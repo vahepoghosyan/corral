@@ -143,3 +143,29 @@ test('a message sent before the history has loaded stays in the list (slow histo
   await expect(page.getByText(text)).toBeVisible();
   await expect(page.locator('[data-index]')).toHaveCount(1);
 });
+
+test('the right sidebar collapses on desktop, stays collapsed after reload, and opens as a drawer on narrow screens', async ({ signIn }) => {
+  const page = await signIn(demo('carol').email, demo('carol').password);
+  await openChat(page, '#general');
+  const toggle = page.getByRole('button', { name: 'Rooms & people' });
+
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar(page)).toBeHidden();
+
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 2, name: '#general' })).toBeVisible();
+  await expect(sidebar(page)).toBeHidden();
+
+  // Narrow screens ignore the desktop collapse: the button opens the drawer, Escape closes it.
+  await page.setViewportSize({ width: 700, height: 800 });
+  await toggle.click();
+  await expect(sidebar(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sidebar(page)).toBeHidden();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await toggle.click();
+  await expect(sidebar(page)).toBeVisible();
+});

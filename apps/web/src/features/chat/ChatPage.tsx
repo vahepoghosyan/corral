@@ -9,8 +9,46 @@ import { Sidebar } from './Sidebar';
 import { useChatInfo } from './useChatInfo';
 
 export const PANEL_TOGGLE_ID = 'panel-toggle';
+const NARROW = '(max-width: 900px)';
+const COLLAPSED_KEY = 'corral-side-collapsed';
+
+/** Tracks a media query (the same 900px breakpoint the layout classes use). */
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const mq = matchMedia(query);
+    const onChange = () => setMatches(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [query]);
+  return matches;
+}
+
+/** Desktop collapse of the right column, remembered per browser (a view preference only). */
+function useCollapsed() {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(COLLAPSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggle = useCallback(() => {
+    setCollapsed((c) => {
+      try {
+        localStorage.setItem(COLLAPSED_KEY, c ? '0' : '1');
+      } catch {
+        /* storage unavailable: the choice lasts for this page only */
+      }
+      return !c;
+    });
+  }, []);
+  return [collapsed, toggle] as const;
+}
 const layout = 'grid h-full min-h-0 grid-cols-[minmax(0,1fr)_var(--spacing-side)] max-[900px]:grid-cols-1';
-/** Right column (4.1.1): rooms + contacts, then room info and members. A drawer on narrow screens. */
+/** Desktop with the right column collapsed (spec wireframe: "RIGHT SIDEBAR (collapsable)"): chat takes the full width. */
+const layoutCollapsed = 'grid h-full min-h-0 grid-cols-1';
+/** Right column (4.1.1): rooms + contacts, then room info and members. A drawer on narrow screens; collapsible on desktop. */
 const rightColumn =
   'flex min-h-0 flex-col overflow-auto bg-panel max-[900px]:fixed max-[900px]:inset-y-0 max-[900px]:top-[var(--spacing-rail)] max-[900px]:right-0 max-[900px]:z-20 max-[900px]:w-[min(var(--spacing-side),92vw)] max-[900px]:shadow-modal max-[900px]:transition-[translate,visibility] max-[900px]:duration-200';
 
@@ -19,6 +57,8 @@ export function ChatPage() {
   const { params } = useLocation();
   const { chats, epoch, setActiveChat } = useAppData();
   const [panelOpen, setPanelOpen] = useState(false);
+  const narrow = useMediaQuery(NARROW);
+  const [collapsed, toggleCollapsed] = useCollapsed();
   const activeId = params.get('chat');
   const active = chats?.find((c) => c.id === activeId) ?? null;
 
@@ -48,11 +88,20 @@ export function ChatPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [panelOpen, closePanel]);
 
+  // One button: on narrow screens it opens the drawer, on desktop it collapses/expands the column.
+  // Only with a chat open: its header holds the toggle, so the column can always be brought back.
+  const hidden = !!active && !narrow && collapsed;
+  const onTogglePanel = narrow ? () => setPanelOpen((o) => !o) : toggleCollapsed;
+  const expanded = narrow ? panelOpen : !collapsed;
+
   const side = (extra?: React.ReactNode) => (
     <>
       {panelOpen && <div aria-hidden className="fixed inset-0 top-[var(--spacing-rail)] z-10 hidden bg-[rgb(13_18_18/45%)] max-[900px]:block" onClick={closePanel} />}
       {/* Closed drawer: off-screen, invisible (so it takes no keyboard focus) and without its shadow. */}
-      <div className={`${rightColumn} ${panelOpen ? '' : 'max-[900px]:invisible max-[900px]:translate-x-full max-[900px]:shadow-none'}`}>
+      <div
+        id="side-panel"
+        className={`${rightColumn} ${panelOpen ? '' : 'max-[900px]:invisible max-[900px]:translate-x-full max-[900px]:shadow-none'} ${hidden ? 'hidden' : ''}`}
+      >
         <div className="hidden items-center justify-between border-b border-line px-4 py-2 max-[900px]:flex">
           <span className="label">Rooms &amp; people</span>
           <button type="button" className="btn-sm btn-quiet inline-grid size-8 place-items-center p-0" aria-label="Close rooms and people" onClick={closePanel}>
@@ -76,8 +125,8 @@ export function ChatPage() {
     );
   }
   return (
-    <div className={layout}>
-      <OpenChat key={`${active.id}:${epoch}`} chat={active} panelOpen={panelOpen} onTogglePanel={() => setPanelOpen((o) => !o)} side={side} />
+    <div className={hidden ? layoutCollapsed : layout}>
+      <OpenChat key={`${active.id}:${epoch}`} chat={active} panelOpen={expanded} onTogglePanel={onTogglePanel} side={side} />
     </div>
   );
 }
