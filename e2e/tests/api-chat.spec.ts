@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { LIMITS, type ChatMemberDto, type ChatSummaryDto, type HistoryPage, type MessageDto, type PresenceUpdate, type RoomCatalogItemDto } from '@corral/shared';
-import { ApiClient, type RecordedEvent, type Tab } from '../support/api';
+import { ApiClient, registerUsers, type RecordedEvent, type Tab } from '../support/api';
 import { demo, uniq } from '../support/env';
 
 /** Rooms, permissions, the message pipeline, unread counters and presence over HTTP + sockets (2.2, 2.4, 2.5). */
@@ -139,38 +139,45 @@ test('history is keyset-paginated, oldest → newest within a page', async () =>
 });
 
 test('presence: any active tab → online, all idle → afk, no tabs → offline; pushed to viewers within 2 s', async () => {
-  const [a1, a2] = [await alice.tab(), await alice.tab()];
-  const viewer = await bob.tab();
-  expect((await viewer.ask<Ack<null>>('chat:open', { chatId: general.id })).ok).toBe(true);
-  const members = await bob.json<ChatMemberDto[]>(bob.get(`/chats/${general.id}/members`));
-  expect(members.find((m) => m.user.id === alice.me!.id)?.presence).toBe('online');
+  // Own users: a demo account someone is signed in to elsewhere would never go offline here.
+  const [pa, pb, pc] = await registerUsers('prs', 3);
+  await pb.post('/contacts/requests', { userId: pa.me!.id });
+  const reqs = await pa.json<{ incoming: { id: string }[] }>(pa.get('/contacts/requests'));
+  await pa.post(`/contacts/requests/${reqs.incoming[0].id}/accept`);
+  const room = await pa.json<ChatSummaryDto>(pa.post('/rooms', { name: `presence-${uniq()}`, visibility: 'public' }));
+  await pb.post(`/rooms/${room.id}/join`);
+  await pc.post(`/rooms/${room.id}/join`);
+
+  const [a1, a2] = [await pa.tab(), await pa.tab()];
+  const viewer = await pb.tab();
+  expect((await viewer.ask<Ack<null>>('chat:open', { chatId: room.id })).ok).toBe(true);
+  const members = await pb.json<ChatMemberDto[]>(pb.get(`/chats/${room.id}/members`));
+  expect(members.find((m) => m.user.id === pa.me!.id)?.presence).toBe('online');
 
   viewer.clear();
   a1.emit('presence:activity', 'idle');
   await new Promise((r) => setTimeout(r, 1200));
-  expect(viewer.events.some(isPresence(alice.me!.id, 'afk'))).toBe(false);
+  expect(viewer.events.some(isPresence(pa.me!.id, 'afk'))).toBe(false);
 
   a2.emit('presence:activity', 'idle');
-  expect(await viewer.waitFor(isPresence(alice.me!.id, 'afk'), 2000)).toBeTruthy();
+  expect(await viewer.waitFor(isPresence(pa.me!.id, 'afk'), 2000)).toBeTruthy();
   a1.emit('presence:activity', 'active');
-  expect(await viewer.waitFor(isPresence(alice.me!.id, 'online'), 2000)).toBeTruthy();
+  expect(await viewer.waitFor(isPresence(pa.me!.id, 'online'), 2000)).toBeTruthy();
 
   // A tab that closed the room stops receiving member presence.
-  viewer.emit('chat:close', { chatId: general.id });
-  // Let updates already in flight (e.g. from the previous test's tabs) arrive, then start clean.
+  viewer.emit('chat:close', { chatId: room.id });
   await new Promise((r) => setTimeout(r, LIMITS.PRESENCE_BATCH_MS * 3));
   viewer.clear();
-  const carol = await ApiClient.signedIn(demo('carol').email, demo('carol').password);
-  const carolTab = await carol.tab();
+  const pcTab = await pc.tab();
   await new Promise((r) => setTimeout(r, LIMITS.PRESENCE_BATCH_MS * 3));
-  carolTab.close();
+  pcTab.close();
   await new Promise((r) => setTimeout(r, LIMITS.PRESENCE_BATCH_MS * 3));
-  expect(viewer.events.some((e) => e.event === 'presence:update' && (e.args[0] as PresenceUpdate[]).some((u) => u.userId === carol.me!.id))).toBe(false);
+  expect(viewer.events.some((e) => e.event === 'presence:update' && (e.args[0] as PresenceUpdate[]).some((u) => u.userId === pc.me!.id))).toBe(false);
 
-  // bob is alice's friend, so he still gets her updates without the room open.
+  // pb is pa's friend, so he still gets her updates without the room open.
   viewer.clear();
   a1.close();
   a2.close();
-  expect(await viewer.waitFor(isPresence(alice.me!.id, 'offline'), 2000)).toBeTruthy();
+  expect(await viewer.waitFor(isPresence(pa.me!.id, 'offline'), 2000)).toBeTruthy();
   viewer.close();
 });

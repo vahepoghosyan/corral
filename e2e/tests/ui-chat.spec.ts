@@ -124,3 +124,22 @@ test('emoji picker inserts at the caret; emoji-only messages are shown large', a
   const big = page.locator('[data-index]').filter({ hasText: '🎉' }).last().getByText('🎉', { exact: true });
   await expect(big).toHaveCSS('font-size', '34px');
 });
+
+test('a message sent before the history has loaded stays in the list (slow history response)', async ({ signIn }) => {
+  const [a] = await registerUsers('uis', 1);
+  const room = await a.json<{ id: string; title: string }>(a.post('/rooms', { name: `slow-${uniq()}`, visibility: 'public' }));
+  const page = await signIn(a.me!.email, 'password123');
+  // The server reads the history at once (before the message exists), but the answer reaches
+  // the browser late, after the send has been acknowledged: as on a busy network.
+  await page.route(new RegExp(`/api/chats/${room.id}/messages\\?limit=`), async (route) => {
+    const response = await route.fetch();
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.fulfill({ response });
+  });
+  await sidebar(page).getByRole('link', { name: `#${room.title}`, exact: true }).click();
+  const text = `early ${uniq()}`;
+  await send(page, text);
+  await page.waitForTimeout(2000); // the page has arrived by now
+  await expect(page.getByText(text)).toBeVisible();
+  await expect(page.locator('[data-index]')).toHaveCount(1);
+});
