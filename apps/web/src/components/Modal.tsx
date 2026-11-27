@@ -23,7 +23,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
           <Icon name="close" />
         </button>
       </header>
-      <div className="max-h-[calc(86vh-60px)] overflow-auto p-4.5">{children}</div>
+      <div className="max-h-[calc(86dvh-60px)] overflow-auto p-4.5 max-[640px]:max-h-none max-[640px]:flex-1">{children}</div>
     </dialog>
   );
 }

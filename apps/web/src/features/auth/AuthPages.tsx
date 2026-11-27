@@ -7,7 +7,7 @@ import { Logo } from '../../components/Logo';
 /** Sign-in pages: the steel rail and one centred card. */
 function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-screen grid-rows-[var(--spacing-rail)_1fr]">
+    <div className="grid min-h-dvh grid-rows-[var(--spacing-rail)_1fr]">
       <header className="flex items-center border-b-3 border-rail-edge bg-rail px-5">
         <Logo className="h-7" />
       </header>
