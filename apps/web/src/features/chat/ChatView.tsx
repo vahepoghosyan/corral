@@ -43,13 +43,9 @@ const FROZEN_TEXT = {
 export function ChatView({
   chat,
   info,
-  panelOpen,
-  onTogglePanel,
 }: {
   chat: ChatSummaryDto;
   info: ChatInfo;
-  panelOpen: boolean;
-  onTogglePanel: () => void;
 }) {
   const { me, presence } = useAppData();
   const confirm = useConfirm();
@@ -246,18 +242,6 @@ export function ChatView({
   return (
     <main className="flex min-h-0 min-w-0 flex-col">
       <header className="flex items-start gap-3 border-b border-line bg-surface px-6 pt-3.5 pb-3 max-[900px]:px-3.5">
-        <button
-          type="button"
-          className="btn-sm btn-quiet mt-1 inline-grid size-8 shrink-0 place-items-center p-0"
-          id="panel-toggle"
-          aria-expanded={panelOpen}
-          aria-controls="side-panel"
-          aria-label="Rooms & contacts"
-          title={panelOpen ? 'Hide rooms and contacts' : 'Show rooms and contacts'}
-          onClick={onTogglePanel}
-        >
-          <Icon name="panel" />
-        </button>
         <div className="min-w-0">
           <h2 className="text-2xl">{chat.type === 'room' ? `#${chat.title}` : `@${chat.title}`}</h2>
           {info.room?.description && <p className="mt-0.5 text-muted">{info.room.description}</p>}

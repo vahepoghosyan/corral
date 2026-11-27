@@ -124,7 +124,7 @@ Requirement sections are referenced in code comments as e.g. (2.4.8).
     their text and lose the quote (`reply_to_id` → null, indexed since migration 0001).
   - **Layout:** 4.1.1 says rooms/contacts are on the right, while the wireframe draws them in the
     left column (labelled "RIGHT SIDEBAR"). Settled: "right" is a typo. Three columns as in the
-    wireframe: rooms + contacts on the left (collapsible on desktop, remembered per browser), the
+    wireframe: rooms + contacts on the left (collapsible on desktop from a toggle before the logo, remembered per browser), the
     chat in the centre, room info + members on the right; below 900px one drawer from the left.
 - **Stage 3 – done.** Attachments, account deletion, UI polish.
   - **Attachments (2.6):** upload first (`POST /chats/:chatId/attachments`, multipart, streamed into
