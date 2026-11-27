@@ -14,8 +14,13 @@ const HEARTBEAT_MS = 30_000;
 const SWEEP_MS = 30_000;
 
 const K = {
-  /** HASH socketId → 'active' | 'idle', one per user; fields expire individually (HEXPIRE). */
+  /** HASH socketId → 'active' | 'idle', one per user. */
   sockets: (userId: string) => `presence:sockets:${userId}`,
+  /**
+   * ZSET socketId → expiry (ms), one per user: per-tab TTLs kept by hand so presence runs on
+   * any Redis ≥ 6 (HEXPIRE needs 7.4). Expired tabs are pruned inside RECOMPUTE, atomically.
+   */
+  expiry: (userId: string) => `presence:expiry:${userId}`,
   /** HASH userId → last published status (absent = offline). */
   status: 'presence:status',
   /** ZSET userId → last time any replica refreshed one of the user's tabs. */
@@ -27,22 +32,28 @@ const K = {
  * Recomputes a user's status from their tabs and stores it. Returns the new
  * status only if it changed, so exactly one replica publishes each change.
  * Any tab active → online; all idle → afk; no tabs → offline (2.2).
+ * KEYS: sockets, expiry, status. ARGV: userId, now (ms); tabs whose expiry ≤ now are dropped first.
  */
 const RECOMPUTE = `
+local expired = redis.call('ZRANGEBYSCORE', KEYS[2], '-inf', ARGV[2])
+for _, id in ipairs(expired) do
+  redis.call('HDEL', KEYS[1], id)
+  redis.call('ZREM', KEYS[2], id)
+end
 local vals = redis.call('HVALS', KEYS[1])
 local st = 'offline'
 for _, v in ipairs(vals) do
   if v == 'active' then st = 'online' break end
   st = 'afk'
 end
-local old = redis.call('HGET', KEYS[2], ARGV[1]) or 'offline'
-if st == 'offline' then redis.call('HDEL', KEYS[2], ARGV[1]) else redis.call('HSET', KEYS[2], ARGV[1], st) end
+local old = redis.call('HGET', KEYS[3], ARGV[1]) or 'offline'
+if st == 'offline' then redis.call('HDEL', KEYS[3], ARGV[1]) else redis.call('HSET', KEYS[3], ARGV[1], st) end
 if old == st then return false end
 return st
 `;
 
 type RedisWithPresence = Redis & {
-  presenceRecompute(socketsKey: string, statusKey: string, userId: string): Promise<PresenceStatus | null>;
+  presenceRecompute(socketsKey: string, expiryKey: string, statusKey: string, userId: string, now: number): Promise<PresenceStatus | null>;
 };
 
 /**
@@ -64,7 +75,7 @@ export class PresenceService implements OnModuleInit, OnModuleDestroy {
     @InjectDb() private readonly db: Db,
     private readonly realtime: RealtimeService,
   ) {
-    redis.defineCommand('presenceRecompute', { numberOfKeys: 2, lua: RECOMPUTE });
+    redis.defineCommand('presenceRecompute', { numberOfKeys: 3, lua: RECOMPUTE });
     this.redis = redis as RedisWithPresence;
   }
 
@@ -81,18 +92,18 @@ export class PresenceService implements OnModuleInit, OnModuleDestroy {
   }
 
   async setTab(userId: string, socketId: string, activity: TabActivity) {
-    const key = K.sockets(userId);
+    const now = Date.now();
     await this.redis
       .multi()
-      .hset(key, socketId, activity)
-      .call('HEXPIRE', key, SOCKET_TTL_SEC, 'FIELDS', 1, socketId)
-      .zadd(K.seen, Date.now(), userId)
+      .hset(K.sockets(userId), socketId, activity)
+      .zadd(K.expiry(userId), now + SOCKET_TTL_SEC * 1000, socketId)
+      .zadd(K.seen, now, userId)
       .exec();
     await this.recompute(userId);
   }
 
   async removeTab(userId: string, socketId: string) {
-    await this.redis.hdel(K.sockets(userId), socketId);
+    await this.redis.multi().hdel(K.sockets(userId), socketId).zrem(K.expiry(userId), socketId).exec();
     await this.recompute(userId);
   }
 
@@ -105,7 +116,7 @@ export class PresenceService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async recompute(userId: string) {
-    const changed = await this.redis.presenceRecompute(K.sockets(userId), K.status, userId);
+    const changed = await this.redis.presenceRecompute(K.sockets(userId), K.expiry(userId), K.status, userId, Date.now());
     if (changed) this.pending.set(userId, changed);
   }
 
@@ -113,21 +124,17 @@ export class PresenceService implements OnModuleInit, OnModuleDestroy {
   private async heartbeat() {
     const sockets = await this.realtime.server.local.fetchSockets();
     if (sockets.length === 0) return;
-    const pipe = this.redis.pipeline();
-    for (const s of sockets) pipe.call('HEXPIRE', K.sockets(s.data.userId), SOCKET_TTL_SEC, 'FIELDS', 1, s.id);
-    const results = (await pipe.exec()) ?? [];
-
     const now = Date.now();
     const users = new Set<string>();
-    const fix = this.redis.pipeline();
-    sockets.forEach((s, i) => {
+    const pipe = this.redis.pipeline();
+    for (const s of sockets) {
       users.add(s.data.userId);
-      // -2: field missing (e.g. Redis restarted) → write it again.
-      const code = (results[i]?.[1] as number[] | undefined)?.[0];
-      if (code === -2) fix.hset(K.sockets(s.data.userId), s.id, s.data.activity ?? 'active');
-    });
-    for (const u of users) fix.zadd(K.seen, now, u);
-    await fix.exec();
+      // HSETNX re-creates a tab lost from Redis (e.g. a restart) without overwriting its activity.
+      pipe.hsetnx(K.sockets(s.data.userId), s.id, s.data.activity ?? 'active');
+      pipe.zadd(K.expiry(s.data.userId), now + SOCKET_TTL_SEC * 1000, s.id);
+    }
+    for (const u of users) pipe.zadd(K.seen, now, u);
+    await pipe.exec();
     for (const u of users) await this.recompute(u);
   }
 

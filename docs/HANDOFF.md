@@ -92,9 +92,10 @@ Requirement sections are referenced in code comments as e.g. (2.4.8).
     `RealtimeService` (global) lets services emit and revoke sessions.
   - **Sessions:** reset signs out every session, change signs out the others. Cache TTL 5 min,
     deleted on revoke; `last_seen_at` written at most once a minute.
-  - **Presence:** Redis hash per user (`socketId → active|idle`) with per-field TTL (`HEXPIRE`,
-    needs Redis ≥ 7.4); a Lua script recomputes the status atomically so exactly one replica
-    publishes each change. A dead replica's users go offline after ~90–120 s (field TTL + sweep).
+  - **Presence:** Redis hash per user (`socketId → active|idle`) plus a ZSET of per-tab expiry
+    times (`socketId → ms`), so it runs on any Redis ≥ 6 (no `HEXPIRE`, which needs 7.4); a Lua
+    script prunes expired tabs and recomputes the status atomically so exactly one replica
+    publishes each change. A dead replica's users go offline after ~90–120 s (tab TTL + sweep).
   - **Rate limits** in Redis: failed logins (10 / 15 min per IP + email), registration,
     reset requests (3 / hour per email, 10 / hour per IP).
   - **Cleanup:** hourly `purge-expired` job (expired sessions, used/expired reset tokens).
