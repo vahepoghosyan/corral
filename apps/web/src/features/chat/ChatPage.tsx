@@ -1,50 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Icon } from '../../components/Icon';
 import type { ChatSummaryDto } from '@corral/shared';
 import { navigate, useLocation } from '../../lib/router';
+import { NARROW_QUERY, SIDE_PANEL_ID, SIDE_TOGGLE_ID, sidePanel, useMediaQuery, useSidePanel } from '../../lib/sidePanel';
 import { useAppData } from '../shell/AppData';
 import { ChatView } from './ChatView';
 import { ContextPanel } from './ContextPanel';
 import { Sidebar } from './Sidebar';
 import { useChatInfo } from './useChatInfo';
-
-export const PANEL_TOGGLE_ID = 'panel-toggle';
-const NARROW = '(max-width: 900px)';
-const COLLAPSED_KEY = 'corral-side-collapsed';
-
-/** Tracks a media query (the same 900px breakpoint the layout classes use). */
-function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(() => matchMedia(query).matches);
-  useEffect(() => {
-    const mq = matchMedia(query);
-    const onChange = () => setMatches(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, [query]);
-  return matches;
-}
-
-/** Desktop collapse of the left column, remembered per browser (a view preference only). */
-function useCollapsed() {
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(COLLAPSED_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
-  const toggle = useCallback(() => {
-    setCollapsed((c) => {
-      try {
-        localStorage.setItem(COLLAPSED_KEY, c ? '0' : '1');
-      } catch {
-        /* storage unavailable: the choice lasts for this page only */
-      }
-      return !c;
-    });
-  }, []);
-  return [collapsed, toggle] as const;
-}
 
 /**
  * Wireframe (spec 4.1): rooms + contacts on the left (collapsible), the chat in the centre,
@@ -66,9 +29,8 @@ const rightColumn = 'min-h-0 overflow-auto border-l border-line bg-panel';
 export function ChatPage() {
   const { params } = useLocation();
   const { chats, epoch, setActiveChat } = useAppData();
-  const [panelOpen, setPanelOpen] = useState(false);
-  const narrow = useMediaQuery(NARROW);
-  const [collapsed, toggleCollapsed] = useCollapsed();
+  const { collapsed, drawerOpen: panelOpen } = useSidePanel();
+  const narrow = useMediaQuery(NARROW_QUERY);
   const activeId = params.get('chat');
   const active = chats?.find((c) => c.id === activeId) ?? null;
 
@@ -82,15 +44,20 @@ export function ChatPage() {
 
   useEffect(() => {
     setActiveChat(active?.id ?? null);
-    setPanelOpen(false);
+    sidePanel.setDrawerOpen(false);
     return () => setActiveChat(null);
   }, [active?.id, setActiveChat]);
 
   // Narrow screens: the drawer closes on Escape, on the scrim and with its own button; focus returns to the toggle.
   const closePanel = useCallback(() => {
-    setPanelOpen(false);
-    document.getElementById(PANEL_TOGGLE_ID)?.focus();
+    sidePanel.setDrawerOpen(false);
+    document.getElementById(SIDE_TOGGLE_ID)?.focus();
   }, []);
+  // Leaving the chat page (or widening past the breakpoint) closes the drawer.
+  useEffect(() => () => sidePanel.setDrawerOpen(false), []);
+  useEffect(() => {
+    if (!narrow) sidePanel.setDrawerOpen(false);
+  }, [narrow]);
   useEffect(() => {
     if (!panelOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closePanel();
@@ -98,11 +65,8 @@ export function ChatPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [panelOpen, closePanel]);
 
-  // One button in the chat header: the drawer on narrow screens, the left column on desktop.
-  // The left column only collapses with a chat open, so the toggle is always there to bring it back.
-  const leftHidden = !!active && !narrow && collapsed;
-  const onTogglePanel = narrow ? () => setPanelOpen((o) => !o) : toggleCollapsed;
-  const expanded = narrow ? panelOpen : !collapsed;
+  // The toggle sits in the top rail (Shell), so the column can always be brought back.
+  const leftHidden = !narrow && collapsed;
 
   /** Rooms + contacts: the left column, or (narrow) a drawer that also carries the chat details. */
   const left = (details?: React.ReactNode) =>
@@ -110,7 +74,7 @@ export function ChatPage() {
       <>
         {panelOpen && <div aria-hidden className="fixed inset-0 top-[var(--spacing-rail)] z-10 bg-[rgb(13_18_18/45%)]" onClick={closePanel} />}
         {/* Closed drawer: off-screen, invisible (so it takes no keyboard focus) and without its shadow. */}
-        <div id="side-panel" className={`${leftColumn} ${drawer} ${panelOpen ? '' : 'invisible -translate-x-full shadow-none'}`}>
+        <div id={SIDE_PANEL_ID} className={`${leftColumn} ${drawer} ${panelOpen ? '' : 'invisible -translate-x-full shadow-none'}`}>
           <div className="flex items-center justify-between border-b border-line px-4 py-2">
             <span className="label">Rooms &amp; contacts</span>
             <button type="button" className="btn-sm btn-quiet inline-grid size-8 place-items-center p-0" aria-label="Close rooms and contacts" onClick={closePanel}>
@@ -122,14 +86,14 @@ export function ChatPage() {
         </div>
       </>
     ) : (
-      <div id="side-panel" className={`${leftColumn} ${leftHidden ? 'hidden' : ''}`}>
+      <div id={SIDE_PANEL_ID} className={`${leftColumn} ${leftHidden ? 'hidden' : ''}`}>
         <Sidebar activeId={active?.id ?? null} />
       </div>
     );
 
   if (!active) {
     return (
-      <div className={narrow ? grid.narrow : grid.noChat}>
+      <div className={narrow ? grid.narrow : leftHidden ? grid.narrow : grid.noChat}>
         {left()}
         <main className="p-8 text-muted">
           {chats?.length === 0 ? 'You are not in any room yet. Join one from Public rooms or create your own.' : 'Select a chat.'}
@@ -139,7 +103,7 @@ export function ChatPage() {
   }
   return (
     <div className={narrow ? grid.narrow : leftHidden ? grid.noLeft : grid.three}>
-      <OpenChat key={`${active.id}:${epoch}`} chat={active} narrow={narrow} panelOpen={expanded} onTogglePanel={onTogglePanel} left={left} />
+      <OpenChat key={`${active.id}:${epoch}`} chat={active} narrow={narrow} left={left} />
     </div>
   );
 }
@@ -147,14 +111,10 @@ export function ChatPage() {
 function OpenChat({
   chat,
   narrow,
-  panelOpen,
-  onTogglePanel,
   left,
 }: {
   chat: ChatSummaryDto;
   narrow: boolean;
-  panelOpen: boolean;
-  onTogglePanel: () => void;
   left: (details?: React.ReactNode) => React.ReactNode;
 }) {
   const info = useChatInfo(chat);
@@ -163,7 +123,7 @@ function OpenChat({
   return (
     <>
       {left(narrow ? details : undefined)}
-      <ChatView chat={chat} info={info} panelOpen={panelOpen} onTogglePanel={onTogglePanel} />
+      <ChatView chat={chat} info={info} />
       {!narrow && <div className={rightColumn}>{details}</div>}
     </>
   );

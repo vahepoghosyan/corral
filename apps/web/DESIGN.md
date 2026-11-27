@@ -270,12 +270,12 @@ Both are self-hosted through @fontsource (Barlow 400/500/600, Barlow Condensed 6
 
 ## Layout
 
-A fixed app frame: a 52px rail on top, then an optional banner row (reconnecting, notices), then the page. The chat page is a three-column grid as in the spec wireframe: a 280px left column (panel colour) with search, the rooms accordion and contacts, collapsible from the chat header and remembered per browser; the messages in the centre (fluid); a 280px right column (panel colour) with room info and members. A message log scrolls between a surface-coloured header and a composer pinned to the bottom.
+A fixed app frame: a 52px rail on top, then an optional banner row (reconnecting, notices), then the page. The chat page is a three-column grid as in the spec wireframe: a 280px left column (panel colour) with search, the rooms accordion and contacts, collapsible from the panel toggle before the logo in the top rail and remembered per browser; the messages in the centre (fluid); a 280px right column (panel colour) with room info and members. A message log scrolls between a surface-coloured header and a composer pinned to the bottom.
 
 Rhythm is a 4px base: 12px vertical and 16px horizontal inside right-column sections, 24px gutters in the chat column, 32px gutters on list pages (Public rooms, Private rooms, Contacts, Sessions), whose content caps at 56rem (max-w-4xl). List rows share a 34px minimum height; member rows are 44px for touch. Messages sit on a 30px tag column plus 12px gap; consecutive messages from the same author group into tight rows with the time revealed on hover/focus.
 
 Responsive behaviour:
-- **Below 900px** both side columns fold into one drawer from the left (width min(340px, 92vw), under the rail; rooms and contacts, then room info and members), opened by the "Rooms & contacts" panel toggle in the chat header. It closes with its own close button, Escape, or a tap on the scrim (rgb(13 18 18 / 45%)), and focus returns to the toggle. When closed it is translated off-screen and invisible so it takes no focus. Gutters drop to 14-16px and the composer hint hides.
+- **Below 900px** both side columns fold into one drawer from the left (width min(340px, 92vw), under the rail; rooms and contacts, then room info and members), opened by the "Rooms & contacts" panel toggle at the left end of the top rail, before the logo (chat page only). It closes with its own close button, Escape, or a tap on the scrim (rgb(13 18 18 / 45%)), and focus returns to the toggle. When closed it is translated off-screen and invisible so it takes no focus. Gutters drop to 14-16px and the composer hint hides.
 - **Below 700px** the top-menu links fold behind a Menu button on the rail (carrying a pending count) and drop down as a full-width rail-coloured list with a 3px left marker for the current page; the username collapses to the tag alone.
 
 ## Elevation & Depth
