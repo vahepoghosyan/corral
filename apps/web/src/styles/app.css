@@ -112,6 +112,8 @@
   --shadow-modal: 0 18px 40px -12px rgb(13 18 18 / 45%), 0 2px 6px rgb(13 18 18 / 18%);
   --spacing-rail: 52px;
   --spacing-side: 340px;
+  --spacing-left: 280px;
+  --spacing-context: 280px;
   --spacing-row: 34px;
 }
 

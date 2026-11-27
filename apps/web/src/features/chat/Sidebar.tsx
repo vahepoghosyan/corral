@@ -18,7 +18,7 @@ const chipLink = 'font-medium no-underline aria-[current=page]:font-semibold ari
 const row = 'flex min-h-[var(--spacing-row)] items-center gap-2.5';
 
 /**
- * (4.1.1) Rooms and contacts on the right, with unread counters (2.7.1). Rooms sit in an
+ * (4.1.1) Rooms and contacts in the left column (as in the spec wireframe), with unread counters (2.7.1). Rooms sit in an
  * accordion; while a room is open they compact to chips so members get the space.
  */
 export function Sidebar({ activeId }: { activeId: string | null }) {
