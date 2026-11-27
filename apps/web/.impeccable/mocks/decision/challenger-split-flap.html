@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Corral — Concourse Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;font:15px/1.45 Roboto,sans-serif;color:#1b1c1e;background:#f2f2ee;display:grid;grid-template-rows:52px 1fr}
+.frame{background:#8a9096;color:#111214;display:flex;align-items:center;gap:26px;padding:0 24px;font-weight:500}
+.brand{font:700 20px 'Roboto Condensed';letter-spacing:.1em;background:#111214;color:#f2f2ee;padding:4px 10px}
+.frame .on{text-decoration:underline 3px #f5a623;text-underline-offset:6px}.me{margin-left:auto}
+.main{display:grid;grid-template-columns:1fr 380px;min-height:0}
+.chat{display:flex;flex-direction:column;min-height:0}
+.head{padding:16px 28px;border-bottom:1px solid #cfd1cc}.head h1{font:700 24px 'Roboto Condensed'}.head p{color:#55585d}
+.log{flex:1;padding:16px 28px;display:flex;flex-direction:column;gap:14px;justify-content:flex-end}
+.who{font-weight:500}.t{color:#666a70;font-size:13px;margin-left:8px}.ed{color:#7b7f85;font-size:13px}
+.q{border-left:2px solid #8a9096;padding-left:8px;font-size:13px;color:#55585d}
+.file{display:inline-block;margin-top:6px;padding:8px 12px;border:1px solid #cfd1cc;background:#fff}
+.compose{padding:12px 28px 16px;border-top:1px solid #cfd1cc}.box{height:64px;background:#fff;border:1px solid #a9adb2;padding:10px;color:#7b7f85}
+.btn{display:inline-block;margin:10px 8px 0 0;padding:7px 16px;border:1px solid #111214}.pri{background:#111214;color:#fff}
+.board{background:#111214;color:#f2f2ee;padding:14px;display:flex;flex-direction:column;gap:12px;border-left:8px solid #8a9096}
+h2{font:700 13px 'Roboto Condensed';letter-spacing:.16em;color:#8a9096}
+.row{display:grid;grid-template-columns:1fr 60px 16px;gap:8px;align-items:center;font:700 17px 'Roboto Condensed';letter-spacing:.06em;text-transform:uppercase}
+.cells{display:flex;gap:2px}.cells span{background:#1f2124;border-top:1px solid #2c2f33;padding:2px 4px;min-width:16px;text-align:center}
+.lamp{width:12px;height:12px;border-radius:50%;background:#2c2f33}.lamp.lit{background:#f5a623;box-shadow:0 0 8px #f5a623}
+.cnt{color:#f5a623;text-align:right}.sel .cells span{background:#2c2f33;color:#fff}
+.dim{color:#b23a2e}
+</style></head><body>
+<nav class="frame"><span class="brand">CORRAL</span><span class="on">Chat</span><span>Public rooms</span><span>Private rooms</span><span>Contacts (1)</span><span>Sessions</span><span class="me">alice · Sign out</span></nav>
+<div class="main"><section class="chat">
+<div class="head"><h1>#engineering</h1><p>Backend + frontend discussions</p></div>
+<div class="log">
+<div><span class="who">dave</span><span class="t">10:21</span><div>Standup in 5 minutes</div></div>
+<div><span class="who">bob</span><span class="t">10:22</span><div>Pushed the presence fix — AFK now only when every tab is idle.</div></div>
+<div><span class="who">alice</span><span class="t">10:23</span> <span class="ed">(edited)</span><div>Here's the spec for review:</div><div class="file">spec-v3.pdf · 412 KB · latest requirements</div></div>
+<div><span class="who">carol</span><span class="t">10:25</span><div class="q">bob: Pushed the presence fix…</div><div>Nice. Can we make #core-team private-only too?</div></div>
+</div>
+<div class="compose"><div class="box">Write a message…</div><span class="btn">Attach</span><span class="btn pri">Send</span></div>
+</section>
+<aside class="board">
+<h2>ROOMS · BY LATEST</h2>
+<div class="row"><span class="cells"><span>G</span><span>E</span><span>N</span><span>E</span><span>R</span><span>A</span><span>L</span></span><span class="cnt">3</span><span class="lamp lit"></span></div>
+<div class="row sel"><span class="cells"><span>E</span><span>N</span><span>G</span><span>I</span><span>N</span><span>E</span><span>E</span><span>R</span></span><span class="cnt"></span><span class="lamp"></span></div>
+<div class="row"><span class="cells"><span>C</span><span>O</span><span>R</span><span>E</span><span>-</span><span>T</span><span>E</span><span>A</span><span>M</span></span><span class="cnt">1</span><span class="lamp lit"></span></div>
+<h2>CONTACTS</h2>
+<div class="row"><span class="cells"><span>B</span><span>O</span><span>B</span></span><span class="cnt">2</span><span class="lamp lit"></span></div>
+<div class="row"><span class="cells dim"><span>M</span><span>I</span><span>K</span><span>E</span></span><span class="cnt dim">FROZEN</span><span class="lamp"></span></div>
+<h2>MEMBERS · 4</h2>
+<div class="row"><span>● ALICE</span><span class="cnt">OWNER</span><span></span></div>
+<div class="row"><span>● BOB</span><span></span><span></span></div>
+<div class="row"><span>◐ CAROL</span><span class="cnt">AFK</span><span></span></div>
+<div class="row"><span>○ DAVE</span><span class="cnt">ADMIN</span><span></span></div>
+</aside></div></body></html>

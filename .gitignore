@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+data/
+coverage/
+test-results/
+playwright-report/
+e2e/demo-output/
+
+# Local caches
+.DS_Store
+**/.impeccable/hook.cache.json

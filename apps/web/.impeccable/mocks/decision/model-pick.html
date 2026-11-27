@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Corral — Front Desk Rack</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;font:15px/1.45 'Libre Franklin',sans-serif;color:#24180f;background:#f4f1ea;display:grid;grid-template-rows:52px 1fr}
+.bar{background:#3e2a1f;color:#efe3cf;display:flex;align-items:center;gap:26px;padding:0 24px}
+.brand{font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#d8b65a}
+.bar a.on{color:#fff;border-bottom:2px solid #b08d3c;padding-bottom:3px}.me{margin-left:auto}
+.main{display:grid;grid-template-columns:1fr 360px;min-height:0}
+.chat{display:flex;flex-direction:column;min-height:0;border-right:1px solid #d9cfbd}
+.head{padding:16px 28px;border-bottom:1px solid #d9cfbd}.head h1{font-size:24px}.head p{color:#6b5a48}
+.log{flex:1;padding:16px 28px;display:flex;flex-direction:column;gap:14px;justify-content:flex-end}
+.who{font-weight:700}.t{color:#7a6957;font-size:13px;margin-left:8px}.ed{color:#8a7b6b;font-size:13px}
+.q{border-left:2px solid #b08d3c;padding-left:8px;font-size:13px;color:#6b5a48}
+.file{display:inline-block;margin-top:6px;padding:8px 12px;background:#fff;border:1px solid #d9cfbd}
+.compose{padding:12px 28px 16px;border-top:1px solid #d9cfbd}.box{height:64px;background:#fff;border:1px solid #c4b59d;padding:10px;color:#8a7b6b}
+.btn{display:inline-block;margin-top:10px;margin-right:8px;padding:7px 16px;border:1px solid #3e2a1f;font-weight:500}.pri{background:#3e2a1f;color:#fff}
+.side{background:#4a3223;color:#efe3cf;padding:16px;display:flex;flex-direction:column;gap:14px}
+h2{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#d8b65a}
+.rack{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.hole{background:#2e1f16;border:1px solid #6b4b35;height:68px;padding:6px;position:relative}
+.hole .n{display:inline-block;background:#b08d3c;color:#2e1f16;font-weight:700;font-size:12px;padding:0 6px}
+.hole .lbl{display:block;font-size:13px;margin-top:4px}
+.slip{position:absolute;right:6px;bottom:6px;background:#f4f1ea;color:#24180f;font-size:12px;font-weight:700;padding:1px 6px}
+.key{position:absolute;right:8px;top:6px;width:10px;height:18px;border:2px solid #d8b65a;border-radius:5px 5px 2px 2px}
+.on{outline:2px solid #b08d3c}
+.mem li{list-style:none;display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #6b4b35}
+.mem small{color:#c9b394}
+</style></head><body>
+<nav class="bar"><span class="brand">Corral</span><a class="on">Chat</a><a>Public rooms</a><a>Private rooms</a><a>Contacts (1)</a><a>Sessions</a><span class="me">alice · Sign out</span></nav>
+<div class="main"><section class="chat">
+<div class="head"><h1>#engineering</h1><p>Backend + frontend discussions</p></div>
+<div class="log">
+<div><span class="who">dave</span><span class="t">10:21</span><div>Standup in 5 minutes</div></div>
+<div><span class="who">bob</span><span class="t">10:22</span><div>Pushed the presence fix — AFK now only when every tab is idle.</div></div>
+<div><span class="who">alice</span><span class="t">10:23</span> <span class="ed">(edited)</span><div>Here's the spec for review:</div><div class="file">spec-v3.pdf · 412 KB · latest requirements</div></div>
+<div><span class="who">carol</span><span class="t">10:25</span><div class="q">bob: Pushed the presence fix…</div><div>Nice. Can we make #core-team private-only too?</div></div>
+</div>
+<div class="compose"><div class="box">Write a message…</div><span class="btn">Attach</span><span class="btn pri">Send</span></div>
+</section>
+<aside class="side">
+<h2>Rooms & contacts</h2>
+<div class="rack">
+<div class="hole"><span class="n">01</span><span class="lbl">#general</span><span class="slip">3</span></div>
+<div class="hole on"><span class="n">02</span><span class="lbl">#engineering</span></div>
+<div class="hole"><span class="n">03</span><span class="lbl">#core-team</span><span class="slip">1</span></div>
+<div class="hole"><span class="n">B</span><span class="lbl">bob</span><span class="slip">2</span></div>
+<div class="hole"><span class="n">C</span><span class="lbl">carol</span><i class="key"></i></div>
+<div class="hole"><span class="n">D</span><span class="lbl">dave</span><i class="key"></i></div>
+</div>
+<h2>Room info</h2><div>Public · owner alice · admins alice, dave</div>
+<h2>Members · 4</h2>
+<ul class="mem"><li>● alice <small>owner</small></li><li>● bob <small>online</small></li><li>◐ carol <small>AFK</small></li><li>○ dave <small>admin · offline</small></li></ul>
+</aside></div></body></html>

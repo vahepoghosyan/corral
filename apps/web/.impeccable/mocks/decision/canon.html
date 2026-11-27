@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Corral — category standard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:#111827;background:#fff;display:grid;grid-template-rows:52px 1fr}
+.bar{background:#1f2937;color:#e5e7eb;display:flex;align-items:center;gap:24px;padding:0 24px}
+.brand{font-weight:700;color:#fff}.on{color:#fff;font-weight:600}.me{margin-left:auto}
+.main{display:grid;grid-template-columns:1fr 320px;min-height:0}
+.chat{display:flex;flex-direction:column;min-height:0;border-right:1px solid #e5e7eb}
+.head{padding:16px 28px;border-bottom:1px solid #e5e7eb}.head h1{font-size:20px}.head p{color:#6b7280}
+.log{flex:1;padding:16px 28px;display:flex;flex-direction:column;gap:14px;justify-content:flex-end}
+.who{font-weight:600}.t{color:#6b7280;font-size:13px;margin-left:8px}.ed{color:#9ca3af;font-size:13px}
+.q{border-left:3px solid #d1d5db;padding-left:8px;font-size:13px;color:#6b7280}
+.file{display:inline-block;margin-top:6px;padding:8px 12px;border:1px solid #e5e7eb;border-radius:8px;background:#f9fafb}
+.compose{padding:12px 28px 16px;border-top:1px solid #e5e7eb}.box{height:64px;border:1px solid #d1d5db;border-radius:8px;padding:10px;color:#9ca3af}
+.btn{display:inline-block;margin:10px 8px 0 0;padding:7px 16px;border-radius:6px;border:1px solid #d1d5db}.pri{background:#2563eb;color:#fff;border-color:#2563eb}
+.side{background:#f3f4f6;padding:16px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6b7280}
+.li{display:flex;justify-content:space-between;padding:4px 8px;border-radius:6px}.li.sel{background:#dbeafe}
+.badge{background:#2563eb;color:#fff;border-radius:999px;font-size:12px;padding:0 8px}
+</style></head><body>
+<nav class="bar"><span class="brand">Corral</span><span class="on">Chat</span><span>Public rooms</span><span>Private rooms</span><span>Contacts (1)</span><span>Sessions</span><span class="me">alice · Sign out</span></nav>
+<div class="main"><section class="chat">
+<div class="head"><h1>#engineering</h1><p>Backend + frontend discussions</p></div>
+<div class="log">
+<div><span class="who">dave</span><span class="t">10:21</span><div>Standup in 5 minutes</div></div>
+<div><span class="who">bob</span><span class="t">10:22</span><div>Pushed the presence fix — AFK now only when every tab is idle.</div></div>
+<div><span class="who">alice</span><span class="t">10:23</span> <span class="ed">(edited)</span><div>Here's the spec for review:</div><div class="file">spec-v3.pdf · 412 KB · latest requirements</div></div>
+<div><span class="who">carol</span><span class="t">10:25</span><div class="q">bob: Pushed the presence fix…</div><div>Nice. Can we make #core-team private-only too?</div></div>
+</div>
+<div class="compose"><div class="box">Write a message…</div><span class="btn">Attach</span><span class="btn pri">Send</span></div>
+</section>
+<aside class="side">
+<h2>Rooms</h2><div class="li"># general <span class="badge">3</span></div><div class="li sel"># engineering</div><div class="li"># core-team <span class="badge">1</span></div>
+<h2>Contacts</h2><div class="li">● bob <span class="badge">2</span></div>
+<h2>Room info</h2><div>Public · owner alice · admins alice, dave</div>
+<h2>Members · 4</h2><div class="li">● alice <small>owner</small></div><div class="li">● bob</div><div class="li">◐ carol <small>AFK</small></div><div class="li">○ dave <small>admin</small></div>
+</aside></div></body></html>

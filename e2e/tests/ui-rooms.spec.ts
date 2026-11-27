@@ -1,0 +1,166 @@
+import type { Page } from '@playwright/test';
+import { registerUsers, type ApiClient } from '../support/api';
+import { uniq } from '../support/env';
+import { expect, test } from '../support/fixtures';
+import { resetRateLimits } from '../support/limits';
+import { detailsPanel, memberPresence, membersPanel, openChat, send, sidebar, topMenu } from '../support/ui';
+
+/** Rooms through the UI (2.4, 4.5): create, invite, manage, moderate, edit/delete messages. */
+
+let owner: ApiClient, member: ApiClient;
+test.beforeEach(async () => {
+  resetRateLimits();
+  [owner, member] = await registerUsers('uir', 2);
+});
+
+const dialog = (page: Page, name: string | RegExp) => page.getByRole('dialog', { name });
+
+async function createRoom(page: Page, name: string, visibility: 'Public' | 'Private') {
+  await sidebar(page).getByRole('button', { name: 'Create room' }).click();
+  const d = dialog(page, 'Create room');
+  await d.getByLabel('Room name').fill(name);
+  await d.getByLabel('Description').fill(`about ${name}`);
+  await d.getByRole('radio', { name: new RegExp(visibility) }).check();
+  await d.getByRole('button', { name: 'Create' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: `#${name}` })).toBeVisible();
+}
+
+async function confirmModal(page: Page, button: string) {
+  await page.getByRole('dialog').last().getByRole('button', { name: button, exact: true }).click();
+}
+
+test('private room: create, invite by username, invitee accepts and both chat', async ({ signIn }) => {
+  const o = await signIn(owner.me!.email, 'password123');
+  const m = await signIn(member.me!.email, 'password123');
+  const name = `priv-${uniq()}`;
+  await createRoom(o, name, 'Private');
+  await expect(detailsPanel(o)).toContainText('Private room');
+  await expect(detailsPanel(o).getByRole('button', { name: 'Leave room' })).toHaveCount(0); // (2.4.5) owner cannot leave
+
+  await detailsPanel(o).getByRole('button', { name: 'Invite user' }).click();
+  await dialog(o, `Invite to #${name}`).getByLabel('Invite by username').fill(member.me!.username);
+  await dialog(o, `Invite to #${name}`).getByRole('button', { name: 'Send invite' }).click();
+  await expect(dialog(o, `Invite to #${name}`).getByRole('status')).toHaveText(`Invitation sent to ${member.me!.username}.`);
+  await dialog(o, `Invite to #${name}`).getByRole('button', { name: 'Close' }).click();
+
+  // The invitee sees it live: badge in the top menu and the invitation in the sidebar.
+  await expect(topMenu(m).getByRole('link', { name: 'Private rooms 1 invitation' })).toBeVisible();
+  const invitations = sidebar(m).getByRole('region', { name: 'Invitations' });
+  await expect(invitations).toContainText(`#${name} from ${owner.me!.username}`);
+  await invitations.getByRole('button', { name: 'Accept' }).click();
+  await expect(m.getByRole('heading', { level: 2, name: `#${name}` })).toBeVisible();
+  await expect(memberPresence(o, member.me!.username)).toHaveAttribute('aria-label', 'online');
+
+  const text = `hello ${uniq()}`;
+  await send(m, text);
+  await expect(o.getByText(text)).toBeVisible();
+});
+
+test('Manage room: make admin, ban (the banned user is moved out live), ban list, unban', async ({ signIn }) => {
+  const [third] = await registerUsers('uir3', 1);
+  const o = await signIn(owner.me!.email, 'password123');
+  const name = `mod-${uniq()}`;
+  await createRoom(o, name, 'Public');
+  const roomId = new URL(o.url()).searchParams.get('chat')!;
+  for (const c of [member, third]) await c.post(`/rooms/${roomId}/join`);
+  const m = await signIn(member.me!.email, 'password123');
+  const t = await signIn(third.me!.email, 'password123');
+  await openChat(m, `#${name}`);
+  await openChat(t, `#${name}`);
+
+  // Owner: make `member` an admin.
+  await detailsPanel(o).getByRole('button', { name: 'Manage room' }).click();
+  const manage = dialog(o, `Manage room: #${name}`);
+  const row = (u: string) => manage.getByRole('row').filter({ hasText: u });
+  await expect(row(owner.me!.username)).toContainText('Owner');
+  await row(member.me!.username).getByRole('button', { name: 'Make admin' }).click();
+  await expect(row(member.me!.username)).toContainText('Admin');
+  await manage.getByRole('button', { name: 'Close' }).click();
+  await expect(detailsPanel(m).getByRole('button', { name: 'Manage room' })).toBeVisible();
+
+  // The new admin bans `third` through the modal.
+  await detailsPanel(m).getByRole('button', { name: 'Manage room' }).click();
+  const mManage = dialog(m, `Manage room: #${name}`);
+  await expect(mManage.getByRole('row').filter({ hasText: owner.me!.username }).getByRole('button')).toHaveCount(0);
+  await mManage.getByRole('row').filter({ hasText: third.me!.username }).getByRole('button', { name: 'Ban' }).click();
+  await confirmModal(m, 'Ban');
+
+  // (2.4.8) The banned user loses the room at once.
+  await expect(t.getByRole('alert').filter({ hasText: `You were removed from #${name}` })).toBeVisible();
+  await expect(sidebar(t).getByRole('link', { name: `#${name}`, exact: true })).toHaveCount(0);
+  await expect(membersPanel(o).getByRole('listitem').filter({ hasText: third.me!.username })).toHaveCount(0);
+
+  // Ban list shows who banned them; unban.
+  await mManage.getByRole('tab', { name: 'Banned users' }).click();
+  const banRow = mManage.getByRole('row').filter({ hasText: third.me!.username });
+  await expect(banRow).toContainText(member.me!.username);
+  await banRow.getByRole('button', { name: 'Unban' }).click();
+  await expect(mManage.getByText('Nobody is banned.')).toBeVisible();
+});
+
+test('edit shows a gray "edited" mark; admins delete others\' messages, members only their own', async ({ signIn }) => {
+  const o = await signIn(owner.me!.email, 'password123');
+  const name = `msg-${uniq()}`;
+  await createRoom(o, name, 'Public');
+  const roomId = new URL(o.url()).searchParams.get('chat')!;
+  await member.post(`/rooms/${roomId}/join`);
+  const m = await signIn(member.me!.email, 'password123');
+  await openChat(m, `#${name}`);
+
+  const mine = `typo ${uniq()}`;
+  await send(m, mine);
+  const row = (p: Page, text: string) => p.locator('[data-index]').filter({ hasText: text });
+  await expect(row(o, mine)).toBeVisible();
+  await expect(row(o, mine).getByRole('button', { name: 'Edit' })).toHaveCount(0);
+  await expect(row(o, mine).getByRole('button', { name: 'Delete' })).toBeVisible(); // owner is an admin
+
+  await row(m, mine).getByRole('button', { name: 'Edit' }).click();
+  await m.getByLabel('Edit message').fill('fixed text');
+  await m.getByLabel('Edit message').press('Enter');
+  await expect(row(o, 'fixed text')).toContainText('(edited)');
+  // (2.5.4) gray: the theme's neutral gray (#5d6966 in the light theme), still 4.5:1 on every ground.
+  await expect(row(o, 'fixed text').getByText('(edited)')).toHaveCSS('color', 'rgb(93, 105, 102)');
+
+  const ownerMsg = `from owner ${uniq()}`;
+  await send(o, ownerMsg);
+  await expect(row(m, ownerMsg)).toBeVisible();
+  await expect(row(m, ownerMsg).getByRole('button', { name: 'Delete' })).toHaveCount(0);
+
+  // Admin deletes the member's message (modal confirmation); it disappears for everyone.
+  await row(o, 'fixed text').getByRole('button', { name: 'Delete' }).click();
+  await expect(o.getByRole('dialog', { name: 'Delete message' })).toContainText(`by ${member.me!.username}`);
+  await confirmModal(o, 'Delete');
+  await expect(row(m, 'fixed text')).toHaveCount(0);
+  await expect(row(o, 'fixed text')).toHaveCount(0);
+});
+
+test('members leave from the panel; the owner deletes the room and members are told', async ({ signIn }) => {
+  const o = await signIn(owner.me!.email, 'password123');
+  const name = `del-${uniq()}`;
+  await createRoom(o, name, 'Public');
+  const roomId = new URL(o.url()).searchParams.get('chat')!;
+  await member.post(`/rooms/${roomId}/join`);
+  const m = await signIn(member.me!.email, 'password123');
+  await openChat(m, `#${name}`);
+
+  await detailsPanel(m).getByRole('button', { name: 'Leave room' }).click();
+  await confirmModal(m, 'Leave');
+  await expect(sidebar(m).getByRole('link', { name: `#${name}`, exact: true })).toHaveCount(0);
+  await member.post(`/rooms/${roomId}/join`);
+  await m.reload();
+  await openChat(m, `#${name}`);
+
+  await detailsPanel(o).getByRole('button', { name: 'Manage room' }).click();
+  const manage = dialog(o, `Manage room: #${name}`);
+  await manage.getByRole('tab', { name: 'Settings' }).click();
+  await manage.getByLabel('Description').fill('renamed soon');
+  await manage.getByRole('button', { name: 'Save changes' }).click();
+  await expect(manage.getByRole('status')).toHaveText('Saved.');
+  await expect(m.getByText('renamed soon')).toBeVisible();
+
+  await manage.getByRole('button', { name: 'Delete room' }).click();
+  await confirmModal(o, 'Delete room');
+  await expect(m.getByRole('alert').filter({ hasText: `Room #${name} was deleted.` })).toBeVisible();
+  await expect(sidebar(m).getByRole('link', { name: `#${name}`, exact: true })).toHaveCount(0);
+  await expect(sidebar(o).getByRole('link', { name: `#${name}`, exact: true })).toHaveCount(0);
+});

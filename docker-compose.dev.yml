@@ -1,0 +1,11 @@
+# Local development: run only infrastructure in Docker, API and web on the host.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up postgres redis mailpit
+#   npm run dev:api   # http://localhost:3000
+#   npm run dev:web   # http://localhost:5173 (proxies /api and /socket.io)
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+  redis:
+    ports:
+      - "6379:6379"

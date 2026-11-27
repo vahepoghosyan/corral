@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Corral — The Corral Rail</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;font:15px/1.45 Barlow,sans-serif;color:#1d2524;background:#e9eeec;display:grid;grid-template-rows:52px 1fr}
+.rail{background:#26302f;color:#dfe6e3;display:flex;align-items:center;gap:28px;padding:0 24px;border-bottom:4px solid #3a4645}
+.brand{font:700 22px 'Barlow Condensed';letter-spacing:.04em;color:#f0c02f;text-transform:uppercase}
+.rail a{color:#dfe6e3;text-decoration:none;font-weight:500}.rail a.on{color:#fff;box-shadow:inset 0 -3px #f0c02f;padding:15px 0}
+.rail .me{margin-left:auto;display:flex;align-items:center;gap:10px}
+.main{display:grid;grid-template-columns:1fr 340px;min-height:0}
+.chat{display:flex;flex-direction:column;min-height:0;border-right:1px solid #c9d2cf}
+.head{padding:16px 28px 12px;border-bottom:1px solid #c9d2cf;background:#f3f6f5}
+.head h1{font:700 26px 'Barlow Condensed';letter-spacing:.02em}.head p{color:#4c5856}
+.log{flex:1;padding:14px 28px;overflow:hidden;display:flex;flex-direction:column;gap:12px;justify-content:flex-end}
+.msg{display:grid;grid-template-columns:44px 1fr;gap:12px}
+.who{font-weight:600}.time{color:#5f6b69;font-size:13px;margin-left:8px}
+.edited{color:#6b7472;font-size:13px}
+.quote{border-left:2px solid #9aa7a3;padding-left:8px;color:#4c5856;font-size:13px;margin-bottom:2px}
+.file{display:inline-flex;gap:10px;align-items:center;margin-top:6px;padding:8px 12px;background:#fff;border:1px solid #c9d2cf;border-radius:4px}
+.file b{font-weight:600}
+.compose{border-top:1px solid #c9d2cf;padding:12px 28px 16px;background:#f3f6f5}
+.compose .box{background:#fff;border:1px solid #aeb9b5;border-radius:4px;height:64px;padding:10px 12px;color:#6b7472}
+.compose .row{display:flex;gap:10px;margin-top:10px}
+.btn{font:600 14px Barlow;padding:7px 16px;border-radius:4px;border:1px solid #26302f;background:#fff}
+.btn.pri{background:#26302f;color:#fff}
+.side{background:#dfe5e2;display:flex;flex-direction:column;min-height:0}
+.sec{padding:12px 18px;border-bottom:1px solid #c3ccc9}
+.sec h2{font:700 13px 'Barlow Condensed';letter-spacing:.12em;text-transform:uppercase;color:#46524f;margin-bottom:6px;display:flex;justify-content:space-between}
+.fold{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-weight:500;padding:3px 9px;border:1px solid #aeb9b5;border-radius:3px;background:#eef2f0}
+.chip.on{background:#26302f;color:#fff;border-color:#26302f}
+/* ear tag: the signature */
+.tag{position:relative;width:34px;height:40px;border-radius:7px 7px 12px 12px;border:2px solid #b8941c;display:grid;place-items:center;font:700 15px 'Barlow Condensed';color:#26302f}
+.tag::before{content:"";position:absolute;top:4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#e9eeec;border:2px solid #b8941c}
+.tag.on{background:#f0c02f}.tag.afk{background:linear-gradient(90deg,#f0c02f 50%,#fff 50%)}.tag.off{background:#fff;color:#5f6b69}
+.tag span{margin-top:12px}
+.tag .notch{position:absolute;right:-2px;bottom:-2px;width:0;height:0;border-left:12px solid transparent;border-bottom:12px solid #a2412c}
+.tag .notch.admin{border-bottom-color:#2f69b0}
+.small{width:26px;height:30px;font-size:12px}.small::before{width:6px;height:6px;margin-left:-3px;top:3px}
+.unread{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 6px;border-radius:4px 4px 8px 8px;background:#f0c02f;font:700 13px 'Barlow Condensed';color:#26302f}
+.list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.list li{display:flex;align-items:center;gap:10px}
+.members{flex:1;padding:12px 18px;overflow:hidden}
+.members .list li{gap:12px}.role{color:#5f6b69;font-size:13px;margin-left:auto}
+.info{font-size:14px;color:#33403d}
+.gate{display:flex;align-items:center;gap:8px;font-size:13px;color:#7a2e20;background:#f6e3de;border:1px solid #d7a99c;border-radius:4px;padding:5px 8px;margin-top:8px}
+</style></head><body>
+<nav class="rail"><span class="brand">Corral</span><a class="on">Chat</a><a>Public rooms</a><a>Private rooms</a><a>Contacts <span class="unread">1</span></a><a>Sessions</a>
+<span class="me"><span class="tag small on"><span>A</span></span>alice <span class="btn" style="background:transparent;color:#dfe6e3;border-color:#5b6866">Sign out</span></span></nav>
+<div class="main">
+<section class="chat">
+<div class="head"><h1>#engineering</h1><p>Backend + frontend discussions</p></div>
+<div class="log">
+<div class="msg"><span class="tag off"><span>D</span><i class="notch admin"></i></span><div><span class="who">dave</span><span class="time">10:21</span><div>Standup in 5 minutes</div></div></div>
+<div class="msg"><span class="tag on"><span>B</span></span><div><span class="who">bob</span><span class="time">10:22</span><div>Pushed the presence fix — AFK now only when every tab is idle.</div></div></div>
+<div class="msg"><span class="tag on"><span>A</span><i class="notch"></i></span><div><span class="who">alice</span><span class="time">10:23</span> <span class="edited">(edited)</span><div>Here's the spec for review:</div>
+<div class="file">📎 <b>spec-v3.pdf</b> <span style="color:#5f6b69">412 KB · comment: latest requirements</span></div></div></div>
+<div class="msg"><span class="tag afk"><span>C</span></span><div><span class="who">carol</span><span class="time">10:25</span><div class="quote">bob: Pushed the presence fix — AFK now only when…</div><div>Nice. Can we make #core-team private-only too?</div></div></div>
+</div>
+<div class="compose"><div class="box">Write a message…</div><div class="row"><span class="btn">Attach</span><span class="btn pri">Send</span></div></div>
+</section>
+<aside class="side">
+<div class="sec"><h2>Rooms <span>▸</span></h2><div class="fold"><span class="chip">#general <span class="unread">3</span></span><span class="chip on">#engineering</span><span class="chip">#core-team <span class="unread">1</span></span></div></div>
+<div class="sec"><h2>Contacts <span>▸</span></h2><ul class="list"><li><span class="tag small on"><span>B</span></span>bob <span class="unread" style="margin-left:auto">2</span></li></ul>
+<div class="gate">⛌ Gate latched · dialog with mike frozen</div></div>
+<div class="sec info"><h2>Room info</h2>Public room · owner alice · admins alice, dave<div class="row" style="display:flex;gap:8px;margin-top:8px"><span class="btn">Manage room</span><span class="btn">Leave</span></div></div>
+<div class="members"><h2 style="font:700 13px 'Barlow Condensed';letter-spacing:.12em;text-transform:uppercase;color:#46524f;margin-bottom:8px">On the rail · 4</h2>
+<ul class="list"><li><span class="tag on"><span>A</span><i class="notch"></i></span>alice<span class="role">owner · online</span></li>
+<li><span class="tag on"><span>B</span></span>bob<span class="role">online</span></li>
+<li><span class="tag afk"><span>C</span></span>carol<span class="role">AFK</span></li>
+<li><span class="tag off"><span>D</span><i class="notch admin"></i></span>dave<span class="role">admin · offline</span></li></ul></div>
+</aside></div></body></html>

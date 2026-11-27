@@ -1,0 +1,319 @@
+/*
+ * Corral — "The Corral Rail" (Tailwind v4).
+ * Galvanised steel shell, pale galvanised ground, one loud colour: ear-tag yellow.
+ * People are round avatars (picture or initial) with a presence dot. Direction contract: .impeccable/surfaces/src.md.
+ *
+ * Semantic colours are runtime CSS variables registered with @theme, so every utility
+ * (bg-rail, text-muted, border-line…) follows the light/dark theme on <html data-theme>.
+ */
+@import 'tailwindcss';
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+  --rail: #26302f;
+  --rail-edge: #3a4645;
+  --rail-text: #e3eae7;
+  --rail-muted: #b9c4c0;
+  --ground: #e9eeec;
+  --surface: #f6f8f7;
+  --panel: #dfe5e2;
+  --field: #ffffff;
+  --line: #c3ccc9;
+  --line-strong: #93a09c;
+  --ink: #1d2524;
+  --muted: #4f5b58;
+  --gray: #5d6966; /* the spec's gray "edited" mark: 4.5:1 on every ground */
+  --tag: #f0c02f;
+  --tag-edge: #a8850f;
+  --tag-ink: #1d2524;
+  --tag-hollow: #ffffff;
+  --owner: #a2412c;
+  --admin: #2f69b0;
+  --danger: #9a3221;
+  --danger-bg: #f7e4df;
+  --danger-line: #d7a99c;
+  --ok: #2c6b3f;
+  --online: #1f8a46;
+  --afk: #9c6f00;
+  --offline: #6b7875;
+  --hover: rgb(38 48 47 / 6%);
+  --select: rgb(240 192 47 / 45%);
+  --primary: var(--rail);
+  --primary-ink: var(--rail-text);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --rail: #0c1111;
+  --rail-edge: #263130;
+  --rail-text: #e3eae7;
+  --rail-muted: #aab6b2;
+  --ground: #141a1a;
+  --surface: #182020;
+  --panel: #1c2525;
+  --field: #0f1515;
+  --line: #2f3b3a;
+  --line-strong: #4f5e5b;
+  --ink: #e3eae7;
+  --muted: #a4b0ac;
+  --gray: #a0aaa7;
+  --tag-edge: #f0c02f;
+  --tag-hollow: transparent;
+  --owner: #e0765e;
+  --admin: #6fa3e6;
+  --danger: #f0a493;
+  --danger-bg: #3a1f19;
+  --danger-line: #7a3a2c;
+  --ok: #7fcf98;
+  --online: #4fd17f;
+  --afk: #f0c02f;
+  --offline: #7d8c89;
+  --hover: rgb(227 234 231 / 6%);
+  --select: rgb(240 192 47 / 35%);
+  --primary: var(--tag);
+  --primary-ink: var(--tag-ink);
+}
+
+@theme inline {
+  --color-rail: var(--rail);
+  --color-rail-edge: var(--rail-edge);
+  --color-rail-text: var(--rail-text);
+  --color-rail-muted: var(--rail-muted);
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-field: var(--field);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-gray-mark: var(--gray);
+  --color-tag: var(--tag);
+  --color-tag-edge: var(--tag-edge);
+  --color-tag-ink: var(--tag-ink);
+  --color-owner: var(--owner);
+  --color-admin: var(--admin);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-line: var(--danger-line);
+  --color-ok: var(--ok);
+  --color-hover: var(--hover);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-label: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  --shadow-modal: 0 18px 40px -12px rgb(13 18 18 / 45%), 0 2px 6px rgb(13 18 18 / 18%);
+  --spacing-rail: 52px;
+  --spacing-side: 340px;
+  --spacing-row: 34px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-ground font-sans text-[15px] leading-[1.45] text-ink antialiased;
+  }
+  ::selection {
+    background: var(--select);
+    color: var(--ink);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  h1 {
+    @apply font-label text-2xl leading-tight font-bold tracking-[0.01em];
+  }
+  h2 {
+    @apply font-label text-lg leading-tight font-bold tracking-[0.01em];
+  }
+  a {
+    @apply underline-offset-3 hover:decoration-2;
+  }
+  :focus-visible {
+    @apply rounded-[2px] outline-2 outline-offset-2 outline-tag;
+    box-shadow: 0 0 0 4px var(--rail);
+  }
+  small {
+    @apply text-[13px];
+  }
+  label {
+    @apply font-medium;
+  }
+
+  /* One button look for the whole app; variants below. */
+  button {
+    @apply min-h-8 cursor-pointer rounded border border-line-strong bg-field px-3.5 py-2 text-sm leading-none font-semibold text-ink transition-colors duration-150 ease-out;
+    @apply hover:enabled:border-ink hover:enabled:bg-surface active:enabled:translate-y-px disabled:cursor-not-allowed disabled:opacity-55;
+  }
+  button[type='submit']:not(.btn-quiet) {
+    @apply border-primary bg-primary text-primary-ink hover:enabled:border-ink hover:enabled:bg-ink hover:enabled:text-ground;
+  }
+  input:not([type='checkbox'], [type='radio'], [type='file']),
+  textarea {
+    @apply min-h-9 w-full max-w-full rounded border border-line-strong bg-field px-2.5 py-2 text-[15px] text-ink placeholder:text-muted focus-visible:border-ink;
+  }
+  textarea {
+    @apply resize-y;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    @apply size-4 align-[-3px] accent-rail dark:accent-tag;
+  }
+  progress {
+    @apply h-2 w-28 align-middle accent-tag;
+  }
+  fieldset {
+    @apply m-0 rounded border border-line px-3 py-2.5;
+  }
+  table {
+    @apply w-full border-collapse;
+  }
+  th {
+    @apply border-b border-line-strong px-2.5 py-2 text-left font-label text-[13px] leading-none font-bold tracking-widest text-muted uppercase;
+  }
+  td {
+    @apply border-b border-line px-2.5 py-2 align-middle;
+  }
+  [role='alert'] {
+    @apply text-danger;
+  }
+  dialog {
+    @apply m-auto max-h-[86vh] w-[min(720px,92vw)] rounded-md border border-line-strong bg-surface p-0 text-ink shadow-modal;
+  }
+  dialog::backdrop {
+    background: rgb(13 18 18 / 55%);
+  }
+  details > summary {
+    @apply cursor-pointer list-none;
+  }
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply border-primary bg-primary text-primary-ink hover:enabled:border-ink hover:enabled:bg-ink hover:enabled:text-ground;
+  }
+  /* Disabled primary: a defined steel state, not a faded fill. */
+  .btn-primary:disabled,
+  button[type='submit']:not(.btn-quiet):disabled {
+    @apply border-line-strong bg-surface text-muted opacity-100;
+  }
+  .btn-danger {
+    @apply border-danger-line bg-field text-danger hover:enabled:border-danger hover:enabled:bg-danger-bg hover:enabled:text-danger;
+  }
+  .btn-quiet {
+    @apply border-transparent bg-transparent px-2 py-1.5 hover:enabled:border-transparent hover:enabled:bg-hover;
+  }
+  .btn-sm {
+    @apply min-h-6.5 px-2.5 py-1.5 text-[13px];
+  }
+  .btn-rail {
+    @apply border-rail-edge bg-transparent text-rail-text hover:enabled:border-rail-muted hover:enabled:bg-rail-edge hover:enabled:text-rail-text;
+  }
+  .label {
+    @apply font-label text-[13px] leading-none font-bold tracking-[0.12em] text-muted uppercase;
+  }
+
+  /* A person: picture or initial in a circle; presence is a dot on the bottom-right
+     (● online, ◐ AFK, ○ offline). --ring is the colour of the surface behind the avatar. */
+  .avatar-initial::after {
+    content: attr(data-initial);
+    font-family: var(--font-label);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .presence-dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--ring, var(--ground));
+    transition: background 200ms ease-out;
+  }
+  .presence-sm {
+    width: 9px;
+    height: 9px;
+  }
+  .presence-lg {
+    width: 13px;
+    height: 13px;
+  }
+  .presence-xl {
+    width: 22px;
+    height: 22px;
+    right: 2px;
+    bottom: 2px;
+    box-shadow: 0 0 0 3px var(--ring, var(--ground));
+  }
+  .presence-online {
+    background: var(--online);
+  }
+  .presence-afk {
+    background: linear-gradient(90deg, var(--afk) 50%, var(--ring, var(--ground)) 50%);
+    border: 1.5px solid var(--afk);
+  }
+  .presence-offline {
+    background: var(--ring, var(--ground));
+    border: 2px solid var(--offline);
+  }
+
+  /* Unread: a small yellow tag with the count. */
+  .unread {
+    @apply inline-grid h-5 min-w-5.5 place-items-center bg-tag px-1.5 font-label text-[13px] leading-none font-bold text-tag-ink;
+    border-radius: 4px 4px 7px 7px;
+  }
+
+  /* Latched gate: bans and frozen dialogs stay visibly marked. */
+  .gate {
+    @apply flex items-center gap-2.5 rounded border border-danger-line bg-danger-bg px-3.5 py-2.5 font-medium text-danger;
+  }
+
+  /* Message row actions appear on hover/focus; always on touch. */
+  .msg {
+    position: relative;
+  }
+  /* Floating per-message toolbar: no layout shift on hover, grouped rows stay one line. */
+  .msg-actions {
+    @apply absolute -top-3 right-5 z-1 inline-flex gap-0.5 rounded border border-line bg-surface p-0.5 opacity-0 transition-opacity duration-150;
+  }
+  .msg:hover .msg-actions,
+  .msg:focus-within .msg-actions,
+  .member:hover .member-action,
+  .member:focus-within .member-action {
+    @apply opacity-100;
+  }
+  /* Members read as a run of tags; their contact actions surface on hover/focus. */
+  .member-action {
+    @apply opacity-0 transition-opacity duration-150;
+  }
+  @media (hover: none) {
+    .msg-actions,
+    .member-action {
+      @apply opacity-100;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

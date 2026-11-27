@@ -1,0 +1,53 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-11-27T10:11:44.691Z",
+        "reason": "agent: decision-round sketch fixture, not shipped; WCAG AA is enforced on the built app"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-11-27T10:11:44.711Z",
+        "reason": "agent: decision-round sketch fixture, not shipped; WCAG AA is enforced on the built app"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-split-flap.html"
+        ],
+        "createdAt": "2026-11-27T10:11:44.731Z",
+        "reason": "agent: decision-round sketch fixture, not shipped; WCAG AA is enforced on the built app"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-11-27T10:11:44.751Z",
+        "reason": "agent: decision-round sketch fixture, not shipped; WCAG AA is enforced on the built app"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-split-flap.html"
+        ],
+        "createdAt": "2026-11-27T10:11:44.772Z",
+        "reason": "agent: decision-round sketch of the dealt split-flap world (amber row lamp), not shipped"
+      }
+    ]
+  }
+}

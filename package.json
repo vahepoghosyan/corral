@@ -1,0 +1,27 @@
+{
+  "name": "corral",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web",
+    "e2e"
+  ],
+  "scripts": {
+    "build": "npm run build -w @corral/shared && npm run build -w @corral/api && npm run build -w @corral/web",
+    "typecheck": "npm run build -w @corral/shared && npm run typecheck -w @corral/api && npm run typecheck -w @corral/web",
+    "dev:api": "npm run dev -w @corral/api",
+    "dev:web": "npm run dev -w @corral/web",
+    "db:generate": "npm run db:generate -w @corral/api",
+    "db:migrate": "npm run db:migrate -w @corral/api",
+    "db:seed": "npm run db:seed -w @corral/api",
+    "e2e": "npm run test -w @corral/e2e --",
+    "e2e:install": "npx -w @corral/e2e playwright install chromium",
+    "e2e:fast": "npm run test:fast -w @corral/e2e --",
+    "screenshots": "npm run screenshots -w @corral/e2e",
+    "demo:reel": "npm run demo:reel -w @corral/e2e"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

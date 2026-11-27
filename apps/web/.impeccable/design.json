@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T15:00:00Z",
+  "title": "Design System: Corral",
+  "extensions": {
+    "colorMeta": {
+      "tag": {
+        "role": "primary",
+        "displayName": "Ear-Tag Yellow",
+        "canonical": "oklch(82.8% 0.158 88.8)",
+        "tonalRamp": [
+          "oklch(15% 0.158 88.8)",
+          "oklch(26% 0.158 88.8)",
+          "oklch(37% 0.158 88.8)",
+          "oklch(48% 0.158 88.8)",
+          "oklch(59% 0.158 88.8)",
+          "oklch(70% 0.158 88.8)",
+          "oklch(82% 0.158 88.8)",
+          "oklch(95% 0.158 88.8)"
+        ],
+        "note": "Same value in both themes; in dark it also becomes --primary."
+      },
+      "tag-edge": {
+        "role": "primary",
+        "displayName": "Tag Edge",
+        "canonical": "#a8850f",
+        "tonalRamp": [
+          "oklch(15% 0.12 88.8)",
+          "oklch(26% 0.12 88.8)",
+          "oklch(37% 0.12 88.8)",
+          "oklch(48% 0.12 88.8)",
+          "oklch(59% 0.12 88.8)",
+          "oklch(70% 0.12 88.8)",
+          "oklch(82% 0.12 88.8)",
+          "oklch(95% 0.12 88.8)"
+        ]
+      },
+      "rail": {
+        "role": "secondary",
+        "displayName": "Steel Rail",
+        "canonical": "oklch(29.9% 0.014 189)",
+        "tonalRamp": [
+          "oklch(15% 0.014 189)",
+          "oklch(26% 0.014 189)",
+          "oklch(37% 0.014 189)",
+          "oklch(48% 0.014 189)",
+          "oklch(59% 0.014 189)",
+          "oklch(70% 0.014 189)",
+          "oklch(82% 0.014 189)",
+          "oklch(95% 0.014 189)"
+        ]
+      },
+      "rail-edge": {
+        "role": "secondary",
+        "displayName": "Rail Edge",
+        "canonical": "#3a4645",
+        "tonalRamp": [
+          "oklch(15% 0.014 189)",
+          "oklch(26% 0.014 189)",
+          "oklch(37% 0.014 189)",
+          "oklch(48% 0.014 189)",
+          "oklch(59% 0.014 189)",
+          "oklch(70% 0.014 189)",
+          "oklch(82% 0.014 189)",
+          "oklch(95% 0.014 189)"
+        ]
+      },
+      "owner": {
+        "role": "tertiary",
+        "displayName": "Brand Rust",
+        "canonical": "oklch(50.3% 0.134 33.8)",
+        "tonalRamp": [
+          "oklch(15% 0.134 33.8)",
+          "oklch(26% 0.134 33.8)",
+          "oklch(37% 0.134 33.8)",
+          "oklch(48% 0.134 33.8)",
+          "oklch(59% 0.134 33.8)",
+          "oklch(70% 0.134 33.8)",
+          "oklch(82% 0.134 33.8)",
+          "oklch(95% 0.134 33.8)"
+        ]
+      },
+      "admin": {
+        "role": "tertiary",
+        "displayName": "Tag Blue",
+        "canonical": "oklch(51.9% 0.128 255.1)",
+        "tonalRamp": [
+          "oklch(15% 0.128 255.1)",
+          "oklch(26% 0.128 255.1)",
+          "oklch(37% 0.128 255.1)",
+          "oklch(48% 0.128 255.1)",
+          "oklch(59% 0.128 255.1)",
+          "oklch(70% 0.128 255.1)",
+          "oklch(82% 0.128 255.1)",
+          "oklch(95% 0.128 255.1)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Galvanised Ground",
+        "canonical": "oklch(94.5% 0.006 170.4)",
+        "tonalRamp": [
+          "oklch(15% 0.006 170.4)",
+          "oklch(26% 0.006 170.4)",
+          "oklch(37% 0.006 170.4)",
+          "oklch(48% 0.006 170.4)",
+          "oklch(59% 0.006 170.4)",
+          "oklch(70% 0.006 170.4)",
+          "oklch(82% 0.006 170.4)",
+          "oklch(95% 0.006 170.4)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#f6f8f7",
+        "tonalRamp": [
+          "oklch(15% 0.006 170.4)",
+          "oklch(26% 0.006 170.4)",
+          "oklch(37% 0.006 170.4)",
+          "oklch(48% 0.006 170.4)",
+          "oklch(59% 0.006 170.4)",
+          "oklch(70% 0.006 170.4)",
+          "oklch(82% 0.006 170.4)",
+          "oklch(95% 0.006 170.4)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#dfe5e2",
+        "tonalRamp": [
+          "oklch(15% 0.008 170)",
+          "oklch(26% 0.008 170)",
+          "oklch(37% 0.008 170)",
+          "oklch(48% 0.008 170)",
+          "oklch(59% 0.008 170)",
+          "oklch(70% 0.008 170)",
+          "oklch(82% 0.008 170)",
+          "oklch(95% 0.008 170)"
+        ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.004 170)",
+          "oklch(26% 0.004 170)",
+          "oklch(37% 0.004 170)",
+          "oklch(48% 0.004 170)",
+          "oklch(59% 0.004 170)",
+          "oklch(70% 0.004 170)",
+          "oklch(82% 0.004 170)",
+          "oklch(95% 0.004 170)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#c3ccc9",
+        "tonalRamp": [
+          "oklch(15% 0.008 180)",
+          "oklch(26% 0.008 180)",
+          "oklch(37% 0.008 180)",
+          "oklch(48% 0.008 180)",
+          "oklch(59% 0.008 180)",
+          "oklch(70% 0.008 180)",
+          "oklch(82% 0.008 180)",
+          "oklch(95% 0.008 180)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Line Strong",
+        "canonical": "#93a09c",
+        "tonalRamp": [
+          "oklch(15% 0.012 180)",
+          "oklch(26% 0.012 180)",
+          "oklch(37% 0.012 180)",
+          "oklch(48% 0.012 180)",
+          "oklch(59% 0.012 180)",
+          "oklch(70% 0.012 180)",
+          "oklch(82% 0.012 180)",
+          "oklch(95% 0.012 180)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(25.6% 0.012 187.2)",
+        "tonalRamp": [
+          "oklch(15% 0.012 187.2)",
+          "oklch(26% 0.012 187.2)",
+          "oklch(37% 0.012 187.2)",
+          "oklch(48% 0.012 187.2)",
+          "oklch(59% 0.012 187.2)",
+          "oklch(70% 0.012 187.2)",
+          "oklch(82% 0.012 187.2)",
+          "oklch(95% 0.012 187.2)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#4f5b58",
+        "tonalRamp": [
+          "oklch(15% 0.012 187)",
+          "oklch(26% 0.012 187)",
+          "oklch(37% 0.012 187)",
+          "oklch(48% 0.012 187)",
+          "oklch(59% 0.012 187)",
+          "oklch(70% 0.012 187)",
+          "oklch(82% 0.012 187)",
+          "oklch(95% 0.012 187)"
+        ]
+      },
+      "gray-mark": {
+        "role": "neutral",
+        "displayName": "Edited Gray",
+        "canonical": "#5d6966",
+        "tonalRamp": [
+          "oklch(15% 0.012 187)",
+          "oklch(26% 0.012 187)",
+          "oklch(37% 0.012 187)",
+          "oklch(48% 0.012 187)",
+          "oklch(59% 0.012 187)",
+          "oklch(70% 0.012 187)",
+          "oklch(82% 0.012 187)",
+          "oklch(95% 0.012 187)"
+        ],
+        "note": "Dark theme value #a0aaa7 (dark-gray-mark). Used only for the (edited) mark."
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger",
+        "canonical": "oklch(46.9% 0.142 31.8)",
+        "tonalRamp": [
+          "oklch(15% 0.142 31.8)",
+          "oklch(26% 0.142 31.8)",
+          "oklch(37% 0.142 31.8)",
+          "oklch(48% 0.142 31.8)",
+          "oklch(59% 0.142 31.8)",
+          "oklch(70% 0.142 31.8)",
+          "oklch(82% 0.142 31.8)",
+          "oklch(95% 0.142 31.8)"
+        ]
+      },
+      "ok": {
+        "role": "neutral",
+        "displayName": "OK Green",
+        "canonical": "oklch(47.4% 0.096 151)",
+        "tonalRamp": [
+          "oklch(15% 0.096 151)",
+          "oklch(26% 0.096 151)",
+          "oklch(37% 0.096 151)",
+          "oklch(48% 0.096 151)",
+          "oklch(59% 0.096 151)",
+          "oklch(70% 0.096 151)",
+          "oklch(82% 0.096 151)",
+          "oklch(95% 0.096 151)"
+        ]
+      }
+    },
+    "themes": {
+      "selector": "html[data-theme]",
+      "light": "default :root",
+      "dark": ":root[data-theme='dark']",
+      "primarySwap": "--primary: var(--rail) in light, var(--tag) in dark; --primary-ink follows."
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles and the chat header room name."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section and modal titles."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "CORRAL on the rail only."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Messages, descriptions, forms."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Timestamps, captions, status lines, quotes."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Every caps label: section heads, table headers, counts."
+      },
+      "tag-numeral": {
+        "displayName": "Tag Numeral",
+        "purpose": "Initial inside an ear tag (11px in the small tag)."
+      }
+    },
+    "fonts": {
+      "source": "@fontsource (self-hosted)",
+      "Barlow": [
+        400,
+        500,
+        600
+      ],
+      "Barlow Condensed": [
+        600,
+        700
+      ]
+    },
+    "shadows": [
+      {
+        "name": "overlay",
+        "value": "0 18px 40px -12px rgb(13 18 18 / 45%), 0 2px 6px rgb(13 18 18 / 18%)",
+        "purpose": "Modal dialogs and the open narrow-screen drawer only."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 4px var(--rail)",
+        "purpose": "Halo under the 2px yellow focus outline (offset 2px); not elevation."
+      }
+    ],
+    "scrims": [
+      {
+        "name": "modal-backdrop",
+        "value": "rgb(13 18 18 / 55%)"
+      },
+      {
+        "name": "drawer-scrim",
+        "value": "rgb(13 18 18 / 45%)"
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-colour",
+        "value": "150ms ease-out",
+        "purpose": "Button colour changes; message and member action reveal (opacity)."
+      },
+      {
+        "name": "tag-fill",
+        "value": "200ms ease-out",
+        "purpose": "Ear tag background when presence changes."
+      },
+      {
+        "name": "drawer",
+        "value": "200ms translate",
+        "purpose": "Right-column drawer below 900px."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition: none",
+        "purpose": "prefers-reduced-motion disables all transitions."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "drawer",
+        "value": "900px",
+        "purpose": "max-width: right column becomes a drawer; gutters tighten."
+      },
+      {
+        "name": "menu",
+        "value": "700px",
+        "purpose": "max-width: top-menu links fold behind Menu."
+      },
+      {
+        "name": "hover-none",
+        "value": "(hover: none)",
+        "purpose": "Message and member actions always visible."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ear Tag",
+      "kind": "custom",
+      "refersTo": "ear-tag",
+      "description": "A person: fill = presence (online solid, AFK top half, offline hollow), notch = role (owner rust, admin blue). Same tag everywhere.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-tag ds-tag-online\" data-initial=\"A\" role=\"img\" aria-label=\"online\"><i class=\"ds-notch\"></i></span><span class=\"ds-tag ds-tag-afk\" data-initial=\"C\" role=\"img\" aria-label=\"afk\"><i class=\"ds-notch ds-notch-admin\"></i></span><span class=\"ds-tag ds-tag-offline\" data-initial=\"B\" role=\"img\" aria-label=\"offline\"></span></div>",
+      "css": ".ds-tag{--w:30px;--h:36px;position:relative;display:inline-grid;place-items:end center;width:var(--w);height:var(--h);padding-bottom:3px;border:2px solid var(--tag-edge,#a8850f);border-radius:8px 8px 13px 13px/8px 8px 15px 15px;background:var(--tag-hollow,#fff);color:var(--muted,#4f5b58);font:700 15px/1 'Barlow Condensed','Barlow',system-ui,sans-serif;transition:background 200ms ease-out;box-sizing:border-box}.ds-tag::before{content:'';position:absolute;top:4px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--ground,#e9eeec);border:1.5px solid var(--tag-edge,#a8850f);box-sizing:border-box}.ds-tag::after{content:attr(data-initial)}.ds-tag-online{background:var(--tag,#f0c02f);color:var(--tag-ink,#1d2524)}.ds-tag-afk{background:linear-gradient(180deg,var(--tag,#f0c02f) 50%,var(--tag-hollow,#fff) 50%);color:var(--ink,#1d2524)}.ds-tag-offline,.ds-tag-offline::before{border-color:var(--line-strong,#93a09c)}.ds-notch{position:absolute;right:0;bottom:0;width:11px;height:11px;background:var(--owner,#a2412c);clip-path:polygon(100% 0,100% 100%,0 100%);border-bottom-right-radius:9px}.ds-notch-admin{background:var(--admin,#2f69b0)}.ds-row{display:flex;gap:10px;align-items:center;padding:12px;background:var(--panel,#dfe5e2)}"
+    },
+    {
+      "name": "Unread",
+      "kind": "chip",
+      "refersTo": "unread",
+      "description": "Small yellow tag with a count; screen readers hear the label.",
+      "html": "<span class=\"ds-unread\">3<span class=\"ds-sr\"> unread</span></span>",
+      "css": ".ds-unread{display:inline-grid;place-items:center;height:20px;min-width:22px;padding:0 6px;background:var(--tag,#f0c02f);color:var(--tag-ink,#1d2524);font:700 13px/1 'Barlow Condensed','Barlow',system-ui,sans-serif;border-radius:4px 4px 7px 7px;box-sizing:border-box}.ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "The one button look; variants change colour only.",
+      "html": "<button class=\"ds-btn\">Manage room</button>",
+      "css": ".ds-btn{min-height:32px;cursor:pointer;border-radius:4px;border:1px solid var(--line-strong,#93a09c);background:var(--field,#fff);padding:8px 14px;font:600 14px/1 'Barlow',system-ui,sans-serif;color:var(--ink,#1d2524);transition:color 150ms ease-out,background-color 150ms ease-out,border-color 150ms ease-out}.ds-btn:hover:enabled{border-color:var(--ink,#1d2524);background:var(--surface,#f6f8f7)}.ds-btn:active:enabled{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--tag,#f0c02f);outline-offset:2px;border-radius:2px;box-shadow:0 0 0 4px var(--rail,#26302f)}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary/submit: steel in light, tag yellow in dark (via --primary). Disabled is a defined steel state, not opacity.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Send</button> <button class=\"ds-btn ds-btn-primary\" disabled>Send</button>",
+      "css": ".ds-btn{min-height:32px;cursor:pointer;border-radius:4px;border:1px solid var(--line-strong,#93a09c);background:var(--field,#fff);padding:8px 14px;font:600 14px/1 'Barlow',system-ui,sans-serif;color:var(--ink,#1d2524);transition:color 150ms ease-out,background-color 150ms ease-out,border-color 150ms ease-out}.ds-btn:hover:enabled{border-color:var(--ink,#1d2524);background:var(--surface,#f6f8f7)}.ds-btn:active:enabled{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--tag,#f0c02f);outline-offset:2px;border-radius:2px;box-shadow:0 0 0 4px var(--rail,#26302f)}.ds-btn-primary{border-color:var(--primary,#26302f);background:var(--primary,#26302f);color:var(--primary-ink,#e3eae7)}.ds-btn-primary:hover:enabled{border-color:var(--ink,#1d2524);background:var(--ink,#1d2524);color:var(--ground,#e9eeec)}.ds-btn-primary:disabled{cursor:not-allowed;border-color:var(--line-strong,#93a09c);background:var(--surface,#f6f8f7);color:var(--muted,#4f5b58)}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive verbs: Ban, Remove, Delete, Leave.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Ban</button>",
+      "css": ".ds-btn{min-height:32px;cursor:pointer;border-radius:4px;border:1px solid var(--line-strong,#93a09c);background:var(--field,#fff);padding:8px 14px;font:600 14px/1 'Barlow',system-ui,sans-serif;color:var(--ink,#1d2524);transition:color 150ms ease-out,background-color 150ms ease-out,border-color 150ms ease-out}.ds-btn:hover:enabled{border-color:var(--ink,#1d2524);background:var(--surface,#f6f8f7)}.ds-btn:active:enabled{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--tag,#f0c02f);outline-offset:2px;border-radius:2px;box-shadow:0 0 0 4px var(--rail,#26302f)}.ds-btn-danger{border-color:var(--danger-line,#d7a99c);color:var(--danger,#9a3221)}.ds-btn-danger:hover:enabled{border-color:var(--danger,#9a3221);background:var(--danger-bg,#f7e4df)}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Field with a line-strong edge; focus turns the border ink and adds the yellow ring.",
+      "html": "<input class=\"ds-input\" placeholder=\"Write a message\">",
+      "css": ".ds-input{min-height:36px;width:100%;border-radius:4px;border:1px solid var(--line-strong,#93a09c);background:var(--field,#fff);padding:8px 10px;font:400 15px/1.45 'Barlow',system-ui,sans-serif;color:var(--ink,#1d2524);box-sizing:border-box}.ds-input::placeholder{color:var(--muted,#4f5b58)}.ds-input:focus-visible{border-color:var(--ink,#1d2524);outline:2px solid var(--tag,#f0c02f);outline-offset:2px;box-shadow:0 0 0 4px var(--rail,#26302f)}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "button-rail",
+      "description": "52px steel rail: yellow wordmark, muted links, current page with a 3px yellow underline.",
+      "html": "<nav class=\"ds-rail\"><span class=\"ds-mark\">Corral</span><a class=\"ds-nav\" aria-current=\"page\" href=\"#\">Chat</a><a class=\"ds-nav\" href=\"#\">Public rooms</a><a class=\"ds-nav\" href=\"#\">Contacts <span class=\"ds-unread\">1</span></a></nav>",
+      "css": ".ds-rail{display:flex;align-items:center;gap:4px;height:52px;padding:0 16px 0 20px;background:var(--rail,#26302f);border-bottom:3px solid var(--rail-edge,#3a4645);box-sizing:border-box;font-family:'Barlow',system-ui,sans-serif}.ds-mark{margin-right:20px;font:700 22px/1 'Barlow Condensed','Barlow',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tag,#f0c02f)}.ds-nav{display:inline-flex;align-items:center;gap:6px;height:49px;margin-bottom:-3px;padding:0 12px;border-bottom:3px solid transparent;font-weight:500;color:var(--rail-muted,#b9c4c0);text-decoration:none;box-sizing:border-box}.ds-nav:hover{color:var(--rail-text,#e3eae7)}.ds-nav[aria-current=page]{border-color:var(--tag,#f0c02f);color:var(--rail-text,#e3eae7)}.ds-unread{display:inline-grid;place-items:center;height:20px;min-width:22px;padding:0 6px;background:var(--tag,#f0c02f);color:var(--tag-ink,#1d2524);font:700 13px/1 'Barlow Condensed',sans-serif;border-radius:4px 4px 7px 7px;box-sizing:border-box}"
+    },
+    {
+      "name": "Room Chip",
+      "kind": "chip",
+      "refersTo": "room-chip",
+      "description": "Compacted room list; the open room fills steel (light) or yellow (dark).",
+      "html": "<span class=\"ds-chip\"><a href=\"#\">#engineering</a></span> <span class=\"ds-chip ds-chip-on\"><a href=\"#\" aria-current=\"page\">#general</a></span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:4px;border:1px solid var(--line-strong,#93a09c);background:var(--surface,#f6f8f7);font:500 15px/1 'Barlow',system-ui,sans-serif;box-sizing:border-box}.ds-chip a{color:var(--ink,#1d2524);text-decoration:none}.ds-chip a:hover{text-decoration:underline}.ds-chip-on{border-color:var(--rail,#26302f);background:var(--rail,#26302f)}.ds-chip-on a{font-weight:600;color:var(--rail-text,#e3eae7)}"
+    },
+    {
+      "name": "Latched Gate",
+      "kind": "custom",
+      "refersTo": "gate",
+      "description": "Bans and frozen dialogs stay visibly marked.",
+      "html": "<p class=\"ds-gate\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 4v16M21 4v16M3 8h18M3 16h18M8 8v8M13 8v8M18 8v8M16 12h5\"/></svg>This dialog is frozen: you are no longer friends.</p>",
+      "css": ".ds-gate{display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px;border-radius:4px;border:1px solid var(--danger-line,#d7a99c);background:var(--danger-bg,#f7e4df);color:var(--danger,#9a3221);font:500 15px/1.45 'Barlow',system-ui,sans-serif}"
+    },
+    {
+      "name": "Label",
+      "kind": "custom",
+      "refersTo": "label",
+      "description": "The one caps label size: section heads and table headers.",
+      "html": "<h3 class=\"ds-label\">On the rail · Members (4)</h3>",
+      "css": ".ds-label{margin:0;font:700 13px/1 'Barlow Condensed','Barlow',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#4f5b58)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Corral Rail",
+    "overview": "Corral is a galvanised steel pen with one loud colour on it: ear-tag yellow. The shell is a dark steel rail across the top, the working ground is pale galvanised grey-green, and the only thing allowed to shout is a tag. Every person in the app is a livestock ear tag, and the tag carries state before any text does: its fill is presence, its corner notch is role, and unread counts are small yellow tags of their own. A reviewer scanning the right column should know who is here, who runs the room and where the unread is without reading a word.\n\nThe density is that of a classic web chat, not a social feed: 15px Barlow body, a strict 34px row grid in lists, hairline steel rules between sections, and square-ish 4px corners. Labels are one fixed size of Barlow Condensed caps, so section heads, table headers and counters read as stencilled markings on equipment rather than headings competing with content. Light and dark themes are the same world at different times of day; in the dark the rail goes near-black and yellow takes over the primary role.\n\nThe system rejects the grey-sidebar-plus-blue-accent chat default and avatar circles. Depth is flat: the only shadow belongs to things that float over the page (modal dialogs and the narrow-screen drawer).",
+    "keyCharacteristics": [
+      "Steel rail top menu (52px), pale ground, one accent: ear-tag yellow.",
+      "A person is always the same ear tag: fill = presence, notch = role.",
+      "Unread is a small yellow tag with a count; bans and frozen dialogs carry a latched gate.",
+      "Barlow for text, Barlow Condensed caps for labels, headings and tag numerals.",
+      "Hairline rules and 4px corners; no shadows outside overlay elevation.",
+      "WCAG 2.1 AA in both themes, keyed on `html[data-theme]`."
+    ],
+    "rules": [
+      {
+        "name": "The One Loud Colour Rule",
+        "body": "Yellow belongs to tags and to \"look here\" (unread, current, focus). It is never a decorative fill, a large panel, or a text colour on light grounds.",
+        "section": "colors"
+      },
+      {
+        "name": "The Notch Owns Role Colour Rule",
+        "body": "Rust and blue appear only as a tag's notch. Do not reuse them for links, badges or buttons.",
+        "section": "colors"
+      },
+      {
+        "name": "The Theme Swap Rule",
+        "body": "Primary is steel in light and yellow in dark (`--primary` / `--primary-ink`). Components use the primary variables, never hard-coded rail or tag, when they mean \"primary\".",
+        "section": "colors"
+      },
+      {
+        "name": "The One Label Size Rule",
+        "body": "Every caps label is 13px Barlow Condensed bold. Labels name the section they head; they never sit above a headline as a tagline.",
+        "section": "typography"
+      },
+      {
+        "name": "The Numeral Rule",
+        "body": "Counts and tag initials are Barlow Condensed bold, so a person's initial and an unread number share one voice.",
+        "section": "typography"
+      },
+      {
+        "name": "The Only Floating Things Rule",
+        "body": "Shadows mean \"this floats above the page and owns focus\". Cards, chips, buttons, tags and message toolbars stay flat with a hairline border.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** render every person with the ear tag: fill for presence (solid online, top-half AFK, hollow offline), notch for role (rust owner, blue admin).",
+      "**Do** show unread and pending counts as small yellow tags with a screen-reader label.",
+      "**Do** mark bans and frozen dialogs with the latched gate (danger-bg strip, gate icon).",
+      "**Do** use the primary variables so light theme gets steel and dark theme gets yellow for primary buttons and the active chip.",
+      "**Do** give disabled primary buttons the steel state (surface, line-strong border, muted text) rather than opacity.",
+      "**Do** reveal message and member actions on hover and focus-within, and always show them under `(hover: none)`.",
+      "**Do** keep the yellow focus outline (2px, offset 2px) with its 4px rail-coloured halo on every focusable element.",
+      "**Do** keep text at WCAG AA in both themes; the edited mark is #5d6966 light and #a0aaa7 dark for that reason.",
+      "**Do** honour `prefers-reduced-motion` (all transitions off)."
+    ],
+    "donts": [
+      "**Don't** use avatar circles or photos for people; the tag is the person.",
+      "**Don't** build the grey-sidebar-plus-blue-accent chat default.",
+      "**Don't** put rust or blue anywhere but a tag notch.",
+      "**Don't** add shadows to anything that does not float over the page; only modals and the open drawer carry the overlay shadow.",
+      "**Don't** set tag ink on anything but yellow, or put yellow text on light grounds.",
+      "**Don't** use glyph or emoji icons for UI; draw them in the 24px, 1.75-stroke family.",
+      "**Don't** place caps labels above headings as taglines; a label names the section it heads."
+    ]
+  }
+}
