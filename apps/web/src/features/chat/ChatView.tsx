@@ -53,6 +53,12 @@ export function ChatView({
   const { me, presence } = useAppData();
   const confirm = useConfirm();
   const [items, setItems] = useState<Item[] | null>(null);
+  /**
+   * The first history page has arrived. Until then `items` may already hold this tab's own
+   * sends and live messages; the page is merged in front of them (never replaces them), and
+   * the list mounts only once it is complete.
+   */
+  const [loaded, setLoaded] = useState(false);
   const [firstItemIndex, setFirstItemIndex] = useState(START_INDEX);
   const [nextBefore, setNextBefore] = useState<number | null>(null);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -95,10 +101,13 @@ export function ChatView({
     api<HistoryPage>(`/chats/${chat.id}/messages?limit=${LIMITS.HISTORY_PAGE_SIZE}`).then(
       (page) => {
         if (cancelled) return;
-        const list = page.items.map(sentItem);
-        setItems(list);
+        const fetched = page.items.map(sentItem);
+        const ids = new Set(page.items.map((m) => m.id));
+        // Sent or received while the page was loading: keep it after the page (unless the page has it).
+        setItems((prev) => [...fetched, ...(prev ?? []).filter((i) => i.state !== 'sent' || !ids.has(i.message.id))]);
+        setLoaded(true);
         setNextBefore(page.nextBefore);
-        markRead(latestId(list));
+        markRead(latestId(fetched));
       },
       (e: Error) => setError(e.message),
     );
@@ -116,7 +125,7 @@ export function ChatView({
   useEffect(() => {
     const onMessage = (m: MessageDto) => {
       if (m.chatId !== chat.id) return;
-      setItems((list) => (list && !list.some((i) => i.state === 'sent' && i.message.id === m.id) ? [...list, sentItem(m)] : list));
+      setItems((list) => (list?.some((i) => i.state === 'sent' && i.message.id === m.id) ? list : [...(list ?? []), sentItem(m)]));
       markRead(m.id);
     };
     const onUpdated = (m: MessageDto) => {
@@ -260,7 +269,7 @@ export function ChatView({
         </p>
       )}
       <div className="min-h-0 flex-1">
-        {items && canMountList && (
+        {items && loaded && canMountList && (
           <Virtuoso
             ref={virtuoso}
             style={{ height: '100%' }}
@@ -306,7 +315,7 @@ export function ChatView({
             )}
           />
         )}
-        {!items && !error && <p className="px-6 py-4 text-muted">Loading…</p>}
+        {!loaded && !error && <p className="px-6 py-4 text-muted">Loading…</p>}
       </div>
       {frozen ? (
         <div className="border-t border-line bg-surface px-6 pt-3 pb-3.5">
