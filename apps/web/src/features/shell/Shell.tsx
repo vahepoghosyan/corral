@@ -27,8 +27,9 @@ export function Shell({ onSignOut, children }: { onSignOut: () => void; children
     </a>
   );
 
+  // dvh, not vh: on phones 100vh is taller than the visible area while the browser bars show.
   return (
-    <div className="grid h-screen grid-rows-[var(--spacing-rail)_auto_1fr]">
+    <div className="grid h-dvh grid-rows-[var(--spacing-rail)_auto_1fr]">
       <nav aria-label="Main" className="relative z-30 flex items-center gap-1 border-b-3 border-rail-edge bg-rail pr-4 pl-5 text-rail-text max-[700px]:pr-2 max-[700px]:pl-3">
         {/* Rooms + contacts column toggle; that column exists on the chat page only. */}
         {pathname === '/' && (

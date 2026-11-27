@@ -192,7 +192,14 @@
     @apply text-danger;
   }
   dialog {
-    @apply m-auto max-h-[86vh] w-[min(720px,92vw)] rounded-md border border-line-strong bg-surface p-0 text-ink shadow-modal;
+    @apply m-auto max-h-[86dvh] w-[min(720px,92vw)] rounded-md border border-line-strong bg-surface p-0 text-ink shadow-modal;
+  }
+  /* Phones: dialogs take the whole visible screen; the body fills it and scrolls.
+     [open] only: a closed dialog must keep the browser's display: none. */
+  @media (max-width: 640px) {
+    dialog[open] {
+      @apply m-0 flex h-dvh max-h-dvh w-screen max-w-none flex-col rounded-none border-0;
+    }
   }
   dialog::backdrop {
     background: rgb(13 18 18 / 55%);
