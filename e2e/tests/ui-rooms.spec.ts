@@ -178,6 +178,12 @@ test('invite dialog suggests existing users as you type; members are not suggest
   const options = d.getByRole('listbox', { name: 'Matching users' }).getByRole('option');
   await expect(options.filter({ hasText: member.me!.username })).toBeVisible();
   await expect(options.filter({ hasText: owner.me!.username })).toHaveCount(0); // the owner is already a member
+
+  // The list floats over the dialog (its height does not change), and a fully typed name stays listed.
+  const height = (await d.boundingBox())!.height;
+  await input.fill(member.me!.username);
+  await expect(options.filter({ hasText: member.me!.username })).toBeVisible();
+  expect((await d.boundingBox())!.height).toBe(height);
   await input.press('ArrowDown');
   await input.press('Enter');
   await expect(input).toHaveValue(member.me!.username);

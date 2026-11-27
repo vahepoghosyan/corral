@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { RoomDetailsDto, UserDto } from '@corral/shared';
 import { Avatar } from '../../components/Avatar';
 import { Modal, useAction } from '../../components/Modal';
@@ -6,7 +6,7 @@ import { api } from '../../lib/http';
 
 /**
  * Username autocomplete: debounced `GET /users?q=`, minus the room's current members.
- * Returns [] for an empty query or when the typed name already matches exactly.
+ * Returns [] for an empty query; a fully typed name stays listed (it confirms the user exists).
  */
 function useUserSuggestions(query: string, excludeIds: ReadonlySet<string>) {
   const [suggestions, setSuggestions] = useState<UserDto[]>([]);
@@ -21,9 +21,7 @@ function useUserSuggestions(query: string, excludeIds: ReadonlySet<string>) {
       api<UserDto[]>(`/users?q=${encodeURIComponent(q)}`).then(
         (users) => {
           if (cancelled) return;
-          const list = users.filter((u) => !excludeIds.has(u.id));
-          const exact = list.length === 1 && list[0].username.toLowerCase() === q.toLowerCase();
-          setSuggestions(exact ? [] : list);
+          setSuggestions(users.filter((u) => !excludeIds.has(u.id)));
         },
         () => undefined,
       );
@@ -36,7 +34,35 @@ function useUserSuggestions(query: string, excludeIds: ReadonlySet<string>) {
   return suggestions;
 }
 
-/** (2.4.9) Invite to a private room by username. Also used as the Invitations tab of Manage Room. */
+/**
+ * Places a floating list under `anchor` with fixed positioning, so it overlays the dialog
+ * instead of being clipped by (or resizing) the dialog's scrolling body. Follows scroll/resize.
+ */
+function useFloatingBelow(anchor: React.RefObject<HTMLElement | null>, open: boolean) {
+  const [style, setStyle] = useState<React.CSSProperties>({ position: 'fixed', visibility: 'hidden' });
+  useLayoutEffect(() => {
+    if (!open) {
+      setStyle({ position: 'fixed', visibility: 'hidden' });
+      return;
+    }
+    const place = () => {
+      const r = anchor.current?.getBoundingClientRect();
+      if (!r) return;
+      const below = window.innerHeight - r.bottom - 12;
+      setStyle({ position: 'fixed', top: r.bottom + 4, left: r.left, width: r.width, maxHeight: Math.max(120, Math.min(224, below)) });
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true); // capture: also the dialog body scrolling
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [anchor, open]);
+  return style;
+}
+
+/** (2.4.9) Invite to a room by username. Also used as the Invitations tab of Manage Room. */
 export function InviteForm({ room, memberIds = new Set<string>() }: { room: RoomDetailsDto; memberIds?: ReadonlySet<string> }) {
   const [username, setUsername] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -47,6 +73,8 @@ export function InviteForm({ room, memberIds = new Set<string>() }: { room: Room
   const suggestions = useUserSuggestions(username, excluded);
   const listId = useId();
   const showList = open && suggestions.length > 0;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const floating = useFloatingBelow(inputRef, showList);
 
   const pick = (u: UserDto) => {
     setUsername(u.username);
@@ -88,6 +116,7 @@ export function InviteForm({ room, memberIds = new Set<string>() }: { room: Room
         <span className="flex items-start gap-2">
           <span className="w-full">
             <input
+              ref={inputRef}
               required
               role="combobox"
               autoComplete="off"
@@ -112,8 +141,9 @@ export function InviteForm({ room, memberIds = new Set<string>() }: { room: Room
                 id={listId}
                 role="listbox"
                 aria-label="Matching users"
-                // In flow, not absolutely positioned: the modal body clips overflow, so the list grows the dialog instead.
-                className="mt-1 max-h-56 overflow-auto rounded border border-line-strong bg-field py-1"
+                // Floats over the dialog (fixed, placed by useFloatingBelow): the dialog keeps its height.
+                style={floating}
+                className="fixed z-50 overflow-auto rounded border border-line-strong bg-field py-1 shadow-modal"
               >
                 {suggestions.map((u, i) => (
                   <li
