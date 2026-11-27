@@ -5,6 +5,7 @@ import { Unread } from '../../components/Tag';
 import { linkProps, useLocation } from '../../lib/router';
 import { useTheme } from '../../lib/theme';
 import { useAppData } from './AppData';
+import { Logo } from '../../components/Logo';
 
 const navLink =
   'inline-flex h-[49px] max-[700px]:h-11 max-[700px]:mb-0 max-[700px]:border-b-0 max-[700px]:border-l-3 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-3 border-transparent px-3 -mb-[3px] font-medium text-rail-muted no-underline hover:text-rail-text aria-[current=page]:border-tag aria-[current=page]:text-rail-text';
@@ -27,7 +28,7 @@ export function Shell({ onSignOut, children }: { onSignOut: () => void; children
   return (
     <div className="grid h-screen grid-rows-[var(--spacing-rail)_auto_1fr]">
       <nav aria-label="Main" className="relative z-30 flex items-center gap-1 border-b-3 border-rail-edge bg-rail pr-4 pl-5 text-rail-text max-[700px]:pr-2 max-[700px]:pl-3">
-        <span className="mr-5 font-label text-[22px] leading-none font-bold tracking-[0.06em] text-tag uppercase max-[700px]:mr-2">Corral</span>
+        <Logo className="mr-5 h-7 max-[700px]:mr-2" />
         <button
           type="button"
           className="btn-rail btn-sm hidden items-center gap-1.5 max-[700px]:inline-flex"

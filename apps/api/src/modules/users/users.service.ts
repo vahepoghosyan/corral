@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, ilike, inArray, ne, sql } from 'drizzle-orm';
 import type { MeDto, UserDto } from '@corral/shared';
 import { Db, InjectDb } from '../../database/database.module';
 import { users } from '../../database/schema';
+
+const USER_SEARCH_LIMIT = 8;
 
 export type UserRow = typeof users.$inferSelect;
 
@@ -34,6 +36,20 @@ export class UsersService {
       .from(users)
       .where(sql`lower(${users.username}) = lower(${username})`);
     return u;
+  }
+
+  /**
+   * Username autocomplete (invite dialog): case-insensitive substring match, prefix matches
+   * first, excluding the caller. Usernames are public within the app, emails never leave.
+   */
+  async search(q: string, excludeId: string, limit = USER_SEARCH_LIMIT): Promise<UserDto[]> {
+    const escaped = q.replace(/[\\%_]/g, (c) => `\\${c}`);
+    return this.db
+      .select({ id: users.id, username: users.username, avatar: users.avatarVersion })
+      .from(users)
+      .where(and(ilike(users.username, `%${escaped}%`), ne(users.id, excludeId)))
+      .orderBy(sql`lower(${users.username}) like lower(${`${escaped}%`}) desc`, asc(sql`lower(${users.username})`))
+      .limit(limit);
   }
 
   async findManyByIds(ids: string[]): Promise<UserDto[]> {

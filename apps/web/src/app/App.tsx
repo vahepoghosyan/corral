@@ -13,6 +13,7 @@ import { startActivityTracking } from '../lib/activity';
 import { api } from '../lib/http';
 import { navigate, useLocation } from '../lib/router';
 import { socket } from '../lib/socket';
+import { Loader } from '../components/Loader';
 
 const PUBLIC_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
 
@@ -63,7 +64,7 @@ export function App() {
     if (me && isPublic && pathname !== '/reset-password') navigate('/', { replace: true });
   }, [me, isPublic, pathname]);
 
-  if (me === undefined) return <p>Loading…</p>;
+  if (me === undefined) return <Loader fullscreen />;
 
   const signedIn = (user: MeDto) => {
     setMe(user);

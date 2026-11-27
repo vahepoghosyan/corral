@@ -9,6 +9,7 @@ import { InviteDialog } from '../rooms/InviteDialog';
 import { ManageRoomDialog } from '../rooms/ManageRoomDialog';
 import { useAppData } from '../shell/AppData';
 import type { ChatInfo } from './useChatInfo';
+import { Loader } from '../../components/Loader';
 
 const section = 'border-b border-line px-4 py-3';
 const STATUS_TEXT = { online: 'online', afk: 'AFK', offline: 'offline' } as const;
@@ -24,7 +25,7 @@ function RoomPanel({ info }: { info: ChatInfo }) {
   const [dialog, setDialog] = useState<'invite' | 'manage' | null>(null);
   const { error, run } = useAction();
   const { room, members } = info;
-  if (!room) return <p className={`${section} text-muted`}>Loading…</p>;
+  if (!room) return <div className={section}><Loader /></div>;
   const isAdmin = room.myRole === 'owner' || room.myRole === 'admin';
   const order = { owner: 0, admin: 1, member: 2 } as const;
   const sorted = [...members].sort((a, b) => order[a.role] - order[b.role]);
@@ -79,7 +80,7 @@ function RoomPanel({ info }: { info: ChatInfo }) {
           ))}
         </ul>
       </section>
-      {dialog === 'invite' && <InviteDialog room={room} onClose={() => setDialog(null)} />}
+      {dialog === 'invite' && <InviteDialog room={room} memberIds={new Set(members.map((m) => m.user.id))} onClose={() => setDialog(null)} />}
       {dialog === 'manage' && <ManageRoomDialog room={room} members={members} onClose={() => setDialog(null)} onChanged={info.reload} />}
     </>
   );

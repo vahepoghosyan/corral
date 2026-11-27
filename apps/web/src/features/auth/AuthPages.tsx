@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { LIMITS, type ForgotPasswordRequest, type LoginRequest, type MeDto, type RegisterRequest, type ResetPasswordRequest } from '@corral/shared';
 import { api } from '../../lib/http';
 import { linkProps, navigate } from '../../lib/router';
+import { Logo } from '../../components/Logo';
 
 /** Sign-in pages: the steel rail and one centred card. */
 function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen grid-rows-[var(--spacing-rail)_1fr]">
       <header className="flex items-center border-b-3 border-rail-edge bg-rail px-5">
-        <span className="font-label text-[22px] leading-none font-bold tracking-[0.06em] text-tag uppercase">Corral</span>
+        <Logo className="h-7" />
       </header>
       <main className="mt-[8vh] w-[min(420px,92vw)] self-start justify-self-center rounded-md border border-line bg-surface px-7 pt-6 pb-7 [&_button[type=submit]]:w-full [&_button[type=submit]]:min-h-10 [&_h1]:mb-5">
         {children}

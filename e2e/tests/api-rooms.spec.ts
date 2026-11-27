@@ -9,6 +9,7 @@ import type {
   RoomCatalogItemDto,
   RoomDetailsDto,
   RoomInvitationDto,
+  UserDto,
 } from '@corral/shared';
 import { ApiClient, registerUsers, type RecordedEvent } from '../support/api';
 import { uniq } from '../support/env';
@@ -256,4 +257,27 @@ test.describe('editing and deleting messages', () => {
     expect(await unread()).toBe(base);
     ot.close();
   });
+});
+
+test('user search autocompletes usernames for invitations, never returning the caller', async () => {
+  const runId = member.me!.username.split('_').pop()!;
+  const names = (users: UserDto[]) => users.map((u) => u.username);
+
+  // Substring match across this run's users; the caller is left out.
+  const found = names(await owner.json<UserDto[]>(owner.get(`/users?q=${runId}`)));
+  expect(found).toEqual(expect.arrayContaining([admin.me!.username, member.me!.username, outsider.me!.username]));
+  expect(found).not.toContain(owner.me!.username);
+
+  // Case-insensitive; prefix matches rank first.
+  const prefix = names(await owner.json<UserDto[]>(owner.get(`/users?q=${member.me!.username.toUpperCase()}`)));
+  expect(prefix[0]).toBe(member.me!.username);
+
+  // LIKE wildcards are literal; an empty query returns nothing; no emails leak.
+  expect(await owner.json<UserDto[]>(owner.get('/users?q=%25'))).toEqual([]);
+  expect(await owner.json<UserDto[]>(owner.get('/users?q='))).toEqual([]);
+  const [first] = await owner.json<Record<string, unknown>[]>(owner.get(`/users?q=${runId}`));
+  expect(Object.keys(first).sort()).toEqual(['avatar', 'id', 'username']);
+
+  const anon = await ApiClient.create('anon');
+  expect((await anon.get(`/users?q=${runId}`)).status()).toBe(401);
 });

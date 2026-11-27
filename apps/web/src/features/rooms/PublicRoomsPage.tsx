@@ -62,7 +62,19 @@ export function PublicRoomsPage() {
               {rooms.map((r) => (
                 <tr key={r.id}>
                   <td>
-                    <b className="font-semibold">#{r.name}</b>
+                    <a
+                      {...linkProps(`/?chat=${r.id}`)}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                        e.preventDefault();
+                        if (joined.has(r.id)) navigate(`/?chat=${r.id}`);
+                        else join(r.id);
+                      }}
+                      title={joined.has(r.id) ? 'Open room' : 'Join and open room'}
+                      className="font-semibold hover:underline"
+                    >
+                      #{r.name}
+                    </a>
                     {r.description && <div className="text-sm text-muted">{r.description}</div>}
                   </td>
                   <td className="tabular-nums">{r.memberCount}</td>

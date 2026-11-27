@@ -58,7 +58,7 @@ export function PrivateRoomsPage() {
           <ul className="divide-y divide-line border-y border-line">
             {mine.map((c) => (
               <li key={c.id} className="flex min-h-[var(--spacing-row)] items-center gap-2 py-1.5">
-                <a {...linkProps(`/?chat=${c.id}`)} className="font-medium">
+                <a {...linkProps(`/?chat=${c.id}`)} title="Open room" className="font-semibold hover:underline">
                   #{c.title}
                 </a>
                 <Unread count={c.unreadCount} className="ml-auto" />
