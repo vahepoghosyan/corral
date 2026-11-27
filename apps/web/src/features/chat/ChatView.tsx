@@ -252,12 +252,14 @@ export function ChatView({
         </div>
         <button
           type="button"
-          className="btn-sm ml-auto hidden items-center gap-1.5 max-[900px]:inline-flex"
+          className="btn-sm ml-auto inline-flex shrink-0 items-center gap-1.5"
           id="panel-toggle"
           aria-expanded={panelOpen}
+          aria-controls="side-panel"
+          title={panelOpen ? 'Hide rooms and people' : 'Show rooms and people'}
           onClick={onTogglePanel}
         >
-          <Icon name="people" size={14} />
+          <Icon name="panel" size={14} />
           Rooms &amp; people
         </button>
       </header>
