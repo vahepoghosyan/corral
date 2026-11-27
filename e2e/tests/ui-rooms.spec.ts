@@ -235,3 +235,29 @@ test('sidebar search finds public rooms not joined yet and people who are not co
   await search.fill(`nothing-${uniq()}`);
   await expect(results).toContainText('No other rooms or people match');
 });
+
+test('create room: pick people up front and they are invited as soon as it exists', async ({ signIn }) => {
+  const o = await signIn(owner.me!.email, 'password123');
+  const m = await signIn(member.me!.email, 'password123');
+  const name = `withppl-${uniq()}`;
+
+  await sidebar(o).getByRole('button', { name: 'Create room' }).click();
+  const d = dialog(o, 'Create room');
+  await d.getByLabel('Room name').fill(name);
+  await d.getByRole('radio', { name: /Private/ }).check();
+  const people = d.getByRole('combobox', { name: 'Invite people' });
+  await people.fill(owner.me!.username);
+  await o.waitForTimeout(400);
+  await expect(o.getByRole('option', { name: owner.me!.username })).toHaveCount(0); // never yourself
+  await people.fill(member.me!.username.slice(0, -2));
+  await expect(o.getByRole('option', { name: member.me!.username })).toBeVisible();
+  await people.press('Enter'); // picks the top match, does not submit the form
+  await expect(d.getByRole('list', { name: 'People to invite' })).toContainText(member.me!.username);
+  await d.getByRole('button', { name: 'Create and invite 1' }).click();
+  await expect(o.getByRole('heading', { level: 2, name: `#${name}` })).toBeVisible();
+
+  const invitations = sidebar(m).getByRole('region', { name: 'Invitations' });
+  await expect(invitations).toContainText(`#${name} from ${owner.me!.username}`);
+  await invitations.getByRole('button', { name: 'Accept' }).click();
+  await expect(m.getByRole('heading', { level: 2, name: `#${name}` })).toBeVisible();
+});
