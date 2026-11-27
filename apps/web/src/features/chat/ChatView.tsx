@@ -12,6 +12,7 @@ import { Avatar } from '../../components/Avatar';
 import { useAppData } from '../shell/AppData';
 import { Composer, type OutgoingAttachment } from './Composer';
 import type { ChatInfo } from './useChatInfo';
+import { Loader } from '../../components/Loader';
 
 /** Virtuoso needs a stable, decreasing index when older pages are prepended. */
 const START_INDEX = 1_000_000_000;
@@ -315,7 +316,7 @@ export function ChatView({
             )}
           />
         )}
-        {!loaded && !error && <p className="px-6 py-4 text-muted">Loading…</p>}
+        {!loaded && !error && <div className="px-6 py-4"><Loader /></div>}
       </div>
       {frozen ? (
         <div className="border-t border-line bg-surface px-6 pt-3 pb-3.5">

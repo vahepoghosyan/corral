@@ -5,6 +5,7 @@ import { api } from '../../lib/http';
 import { formatTime } from '../../lib/text';
 import { describeUserAgent } from '../../lib/userAgent';
 import { ProfilePicture } from './ProfilePicture';
+import { Loader } from '../../components/Loader';
 
 /** Active sessions (2.2.4) and password change (2.1.4). */
 export function AccountPage({ me, onDeleted }: { me: MeDto; onDeleted: () => void }) {
@@ -35,7 +36,7 @@ export function AccountPage({ me, onDeleted }: { me: MeDto; onDeleted: () => voi
         <p className="mb-3 text-sm text-muted">Every browser signed in to your account. Signing one out ends only that session.</p>
         {error && <p role="alert" className="mb-2">{error}</p>}
         {!sessions ? (
-          <p className="text-muted">Loading…</p>
+          <Loader />
         ) : (
           <>
             <table>
