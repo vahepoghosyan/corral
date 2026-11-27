@@ -164,3 +164,43 @@ test('members leave from the panel; the owner deletes the room and members are t
   await expect(sidebar(m).getByRole('link', { name: `#${name}`, exact: true })).toHaveCount(0);
   await expect(sidebar(o).getByRole('link', { name: `#${name}`, exact: true })).toHaveCount(0);
 });
+
+test('invite dialog suggests existing users as you type; members are not suggested', async ({ signIn }) => {
+  const o = await signIn(owner.me!.email, 'password123');
+  const name = `sugg-${uniq()}`;
+  await createRoom(o, name, 'Private');
+  await detailsPanel(o).getByRole('button', { name: 'Invite user' }).click();
+  const d = dialog(o, `Invite to #${name}`);
+  const input = d.getByRole('combobox', { name: 'Invite by username' });
+
+  // Type part of the name, pick it from the list with the keyboard.
+  await input.fill(member.me!.username.slice(0, -3));
+  const options = d.getByRole('listbox', { name: 'Matching users' }).getByRole('option');
+  await expect(options.filter({ hasText: member.me!.username })).toBeVisible();
+  await expect(options.filter({ hasText: owner.me!.username })).toHaveCount(0); // the owner is already a member
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(input).toHaveValue(member.me!.username);
+  await expect(d.getByRole('listbox')).toHaveCount(0);
+
+  await d.getByRole('button', { name: 'Send invite' }).click();
+  await expect(d.getByRole('status')).toHaveText(`Invitation sent to ${member.me!.username}.`);
+});
+
+test('room names in the public catalog are links: joined rooms open, others are joined and opened', async ({ signIn }) => {
+  const o = await signIn(owner.me!.email, 'password123');
+  const m = await signIn(member.me!.email, 'password123');
+  const name = `pub-${uniq()}`;
+  await createRoom(o, name, 'Public');
+
+  await topMenu(m).getByRole('link', { name: 'Public rooms' }).click();
+  await m.getByRole('searchbox', { name: 'Search rooms' }).fill(name);
+  await m.getByRole('main').getByRole('link', { name: `#${name}`, exact: true }).click();
+  await expect(m.getByRole('heading', { level: 2, name: `#${name}` })).toBeVisible();
+  await expect(memberPresence(o, member.me!.username)).toHaveAttribute('aria-label', 'online'); // joined
+
+  await topMenu(o).getByRole('link', { name: 'Public rooms' }).click();
+  await o.getByRole('searchbox', { name: 'Search rooms' }).fill(name);
+  await o.getByRole('main').getByRole('link', { name: `#${name}`, exact: true }).click();
+  await expect(o.getByRole('heading', { level: 2, name: `#${name}` })).toBeVisible();
+});

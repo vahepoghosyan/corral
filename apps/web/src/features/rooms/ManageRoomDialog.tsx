@@ -6,6 +6,7 @@ import { formatTime } from '../../lib/text';
 import { Avatar } from '../../components/Avatar';
 import { useAppData } from '../shell/AppData';
 import { InviteForm } from './InviteDialog';
+import { Loader } from '../../components/Loader';
 
 type Tab = 'members' | 'admins' | 'banned' | 'invitations' | 'settings';
 const TABS: { id: Tab; label: string }[] = [
@@ -54,7 +55,7 @@ export function ManageRoomDialog({
         {tab === 'members' && <MembersTab room={room} members={members} onChanged={onChanged} />}
         {tab === 'admins' && <AdminsTab room={room} members={members} onChanged={onChanged} />}
         {tab === 'banned' && <BannedTab room={room} />}
-        {tab === 'invitations' && <InviteForm room={room} />}
+        {tab === 'invitations' && <InviteForm room={room} memberIds={new Set(members.map((m) => m.user.id))} />}
         {tab === 'settings' && <SettingsTab room={room} onClose={onClose} />}
       </div>
     </Modal>
@@ -192,7 +193,7 @@ function BannedTab({ room }: { room: RoomDetailsDto }) {
   }, [room.id, run]);
   useEffect(load, [load]);
 
-  if (!bans) return <p>{error ?? 'Loading…'}</p>;
+  if (!bans) return error ? <p>{error}</p> : <Loader />;
   return (
     <>
       {error && <p role="alert">{error}</p>}

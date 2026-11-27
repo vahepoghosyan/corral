@@ -1,14 +1,25 @@
-import { Controller, Delete, Get, Param, Put, Req, Res } from '@nestjs/common';
+import { Controller, Delete, Get, Param, Put, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { UserDto } from '@corral/shared';
 import { Auth, type AuthContext } from '../../common/auth-context';
 import { ZodPipe } from '../../common/zod';
 import { uuidParam } from '../chats/dto/chats.dto';
 import { AvatarsService } from './avatars.service';
+import { userSearchQuerySchema } from './dto/users.dto';
+import { UsersService } from './users.service';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly avatars: AvatarsService) {}
+  constructor(
+    private readonly avatars: AvatarsService,
+    private readonly users: UsersService,
+  ) {}
+
+  /** Username autocomplete: `GET /users?q=al` → up to 8 users, never the caller. */
+  @Get()
+  search(@Auth() auth: AuthContext, @Query(new ZodPipe(userSearchQuerySchema)) query: { q: string }): Promise<UserDto[]> {
+    return query.q ? this.users.search(query.q, auth.userId) : Promise.resolve([]);
+  }
 
   /** Own profile picture: multipart with one `file` field (PNG, JPEG, GIF or WebP). */
   @Put('me/avatar')
