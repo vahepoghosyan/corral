@@ -10,7 +10,8 @@ import { chatMembers, chats, friendships, roomBans, userBans } from '../../datab
  * - post:     send; in direct chats only between friends with no ban either way (2.3.6).
  * - join:     public room, not banned, not full (2.4.3, 2.4.5).
  * - leave:    any member except the owner (2.4.5).
- * - invite:   any member of a private room (2.4.9).
+ * - invite:   any member of a room, public or private (2.4.9; the wireframe shows
+ *             [Invite user] on a public room).
  * - moderate: room admins and the owner (2.4.7): delete others' messages, ban/unban,
  *             remove members, view the ban list, manage admins.
  * - manage:   the owner: room settings and deletion (2.4.5, 2.4.7).
@@ -86,7 +87,6 @@ export class ChatPolicy {
 
       case 'invite':
         if (chat.type !== 'room' || !member) return notMember;
-        if (chat.visibility !== 'private') return deny('Public rooms need no invitation');
         return ok;
 
       case 'moderate':

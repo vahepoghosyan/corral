@@ -53,11 +53,9 @@ function RoomPanel({ info }: { info: ChatInfo }) {
         </dl>
         {error && <p role="alert" className="mt-2 text-sm">{error}</p>}
         <div className="mt-2.5 flex flex-wrap gap-2">
-          {room.visibility === 'private' && (
-            <button type="button" className="btn-sm" onClick={() => setDialog('invite')}>
-              Invite user
-            </button>
-          )}
+          <button type="button" className="btn-sm" onClick={() => setDialog('invite')}>
+            Invite user
+          </button>
           {isAdmin && (
             <button type="button" className="btn-sm" onClick={() => setDialog('manage')}>
               Manage room

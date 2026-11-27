@@ -114,15 +114,20 @@ test.describe('public and private rooms', () => {
     await outsider.post(`/rooms/${room.id}/leave`);
   });
 
-  test('declining removes the invitation; invitations to public rooms are refused', async () => {
+  test('declining removes the invitation; public rooms can be invited to as well', async () => {
     const priv = await setupRoom('private');
     await owner.json(owner.post(`/rooms/${priv.id}/invitations`, { username: outsider.me!.username }));
     const inv = (await outsider.json<RoomInvitationDto[]>(outsider.get('/invitations'))).find((i) => i.room.id === priv.id)!;
     expect((await outsider.delete(`/invitations/${inv.id}`)).status()).toBe(204);
     expect((await outsider.json<RoomInvitationDto[]>(outsider.get('/invitations'))).some((i) => i.room.id === priv.id)).toBe(false);
 
+    // Public rooms are open to everyone, but members may still invite someone directly.
     const pub = await setupRoom('public');
-    expect((await owner.post(`/rooms/${pub.id}/invitations`, { username: outsider.me!.username })).status()).toBe(403);
+    expect((await owner.post(`/rooms/${pub.id}/invitations`, { username: outsider.me!.username })).ok()).toBe(true);
+    const pubInv = (await outsider.json<RoomInvitationDto[]>(outsider.get('/invitations'))).find((i) => i.room.id === pub.id)!;
+    expect((await outsider.json<{ chatId: string }>(outsider.post(`/invitations/${pubInv.id}/accept`))).chatId).toBe(pub.id);
+    expect((await outsider.get(`/chats/${pub.id}/messages`)).ok()).toBe(true);
+    expect((await outsider.post(`/rooms/${pub.id}/leave`)).status()).toBe(204);
   });
 
   test('members leave freely; the owner cannot leave their own room', async () => {

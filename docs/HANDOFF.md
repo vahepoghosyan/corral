@@ -111,8 +111,10 @@ Requirement sections are referenced in code comments as e.g. (2.4.8).
   Decisions where the spec is silent (revisit if the jury reads it differently):
   - **Making admins:** owner and admins may promote a member (the spec only lists demotion).
     Admins may demote other admins but only the owner may ban/remove an admin.
-  - **Invitations:** any member of a private room may invite (2.4.9 "users may invite").
-    Invitations to public rooms are refused; a room-banned user cannot be invited or accept.
+  - **Invitations:** any member of a room may invite, public or private. 2.4.9 allows inviting to
+    private rooms without forbidding public ones, and the wireframe shows [Invite user] on a
+    public room; "only by invitation" (2.4.4) is about how a private room is entered. A
+    room-banned user cannot be invited or accept.
   - **Room settings** (name, description, visibility) are owner-only; admins see them read-only.
   - **Personal dialogs** are created on first open and only between friends with no ban (2.3.6).
     They stay in the list after unfriend/ban, read-only (`frozen: 'not_friends' | 'banned'`), and
