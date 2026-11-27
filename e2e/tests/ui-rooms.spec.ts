@@ -204,3 +204,28 @@ test('room names in the public catalog are links: joined rooms open, others are 
   await o.getByRole('main').getByRole('link', { name: `#${name}`, exact: true }).click();
   await expect(o.getByRole('heading', { level: 2, name: `#${name}` })).toBeVisible();
 });
+
+test('sidebar search finds public rooms not joined yet and people who are not contacts', async ({ signIn }) => {
+  const o = await signIn(owner.me!.email, 'password123');
+  const m = await signIn(member.me!.email, 'password123');
+  const name = `found-${uniq()}`;
+  await createRoom(o, name, 'Public');
+
+  const results = sidebar(m).getByRole('region', { name: 'Search results' });
+  const search = sidebar(m).getByRole('searchbox', { name: 'Search rooms and contacts' });
+
+  // A public room the member has not joined: clicking it joins and opens it.
+  await search.fill(name);
+  await results.getByRole('list', { name: 'Rooms found' }).getByRole('link', { name: `#${name}` }).click();
+  await expect(m.getByRole('heading', { level: 2, name: `#${name}` })).toBeVisible();
+  await expect(memberPresence(o, member.me!.username)).toHaveAttribute('aria-label', 'online');
+
+  // A person who is not a contact: send a friend request from the results.
+  await search.fill(owner.me!.username);
+  const person = results.getByRole('list', { name: 'People found' }).getByRole('listitem').filter({ hasText: owner.me!.username });
+  await person.getByRole('button', { name: 'Add friend' }).click();
+  await expect(person).toContainText('Requested');
+
+  await search.fill(`nothing-${uniq()}`);
+  await expect(results).toContainText('No other rooms or people match');
+});

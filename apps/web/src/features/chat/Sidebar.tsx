@@ -8,6 +8,7 @@ import { api } from '../../lib/http';
 import { linkProps, navigate } from '../../lib/router';
 import { CreateRoomDialog } from '../rooms/CreateRoomDialog';
 import { useAppData } from '../shell/AppData';
+import { SearchResults } from './SearchResults';
 
 const section = 'border-b border-line px-4 py-3';
 const summary = 'label mb-2 flex items-center gap-2 before:size-0 before:border-y-[5px] before:border-l-[6px] before:border-y-transparent before:border-l-current before:transition-transform group-open:before:rotate-90';
@@ -68,9 +69,10 @@ export function Sidebar({ activeId }: { activeId: string | null }) {
         <label className="relative block">
           <span className="sr-only">Search rooms and contacts</span>
           <Icon name="search" className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted" />
-          <input type="search" placeholder="Search" aria-label="Search rooms and contacts" value={filter} onChange={(e) => setFilter(e.target.value)} className="pl-8" />
+          <input type="search" placeholder="Search rooms and people" aria-label="Search rooms and contacts" value={filter} onChange={(e) => setFilter(e.target.value)} className="pl-8" />
         </label>
       </div>
+      <SearchResults query={filter} />
 
       {invitations.length > 0 && (
         <section aria-label="Invitations" className={section}>
