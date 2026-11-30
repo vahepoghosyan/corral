@@ -11,6 +11,21 @@ test('signed-out visitors are sent to the sign-in page', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Sign in to Corral' })).toBeVisible();
 });
 
+test('header [Sign in] [Register] switch between the two forms (Appendix B)', async ({ page }) => {
+  await page.goto('/login');
+  const header = page.getByRole('navigation', { name: 'Account' });
+  await expect(header.getByRole('link', { name: 'Sign in' })).toHaveAttribute('aria-current', 'page');
+
+  await header.getByRole('link', { name: 'Register' }).click();
+  await expect(page).toHaveURL(/\/register$/);
+  await expect(page.getByRole('heading', { name: 'Create an account' })).toBeVisible();
+  await expect(header.getByRole('link', { name: 'Register' })).toHaveAttribute('aria-current', 'page');
+
+  await header.getByRole('link', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole('heading', { name: 'Sign in to Corral' })).toBeVisible();
+});
+
 test('wrong password shows an error and stays on the form', async ({ page }) => {
   await page.goto('/login');
   await signInForm(page, demo('alice').email, 'not-the-password');

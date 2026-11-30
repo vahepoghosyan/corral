@@ -1,15 +1,29 @@
 import { useState } from 'react';
 import { LIMITS, type ForgotPasswordRequest, type LoginRequest, type MeDto, type RegisterRequest, type ResetPasswordRequest } from '@corral/shared';
 import { api } from '../../lib/http';
-import { linkProps, navigate } from '../../lib/router';
+import { linkProps, navigate, useLocation } from '../../lib/router';
 import { Logo } from '../../components/Logo';
 
 /** Sign-in pages: the steel rail and one centred card. */
+const authNavLink =
+  'inline-flex h-[49px] items-center border-b-3 border-transparent px-3 -mb-[3px] max-[700px]:px-2 font-medium text-rail-muted no-underline hover:text-rail-text aria-[current=page]:border-tag aria-[current=page]:text-rail-text';
+
+/** Signed-out pages: logo plus [Sign in] [Register] on the rail (Appendix B wireframe). */
 function AuthLayout({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  const item = (to: string, label: string) => (
+    <a {...linkProps(to)} aria-current={pathname === to ? 'page' : undefined} className={authNavLink}>
+      {label}
+    </a>
+  );
   return (
     <div className="grid min-h-dvh grid-rows-[var(--spacing-rail)_1fr]">
-      <header className="flex items-center border-b-3 border-rail-edge bg-rail px-5">
+      <header className="flex items-center border-b-3 border-rail-edge bg-rail pr-4 pl-5 max-[700px]:pr-2 max-[700px]:pl-3">
         <Logo className="h-7" />
+        <nav aria-label="Account" className="ml-auto flex items-end gap-1 self-stretch">
+          {item('/login', 'Sign in')}
+          {item('/register', 'Register')}
+        </nav>
       </header>
       <main className="mt-[8vh] w-[min(420px,92vw)] self-start justify-self-center rounded-md border border-line bg-surface px-7 pt-6 pb-7 [&_button[type=submit]]:w-full [&_button[type=submit]]:min-h-10 [&_h1]:mb-5">
         {children}
