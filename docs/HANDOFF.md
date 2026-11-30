@@ -154,8 +154,23 @@ Requirement sections are referenced in code comments as e.g. (2.4.8).
   admin connection dashboard and the federation statistics screens on ejabberd's HTTP admin
   API, load test with 50+ `@xmpp/client` clients per server. Module and command names are
   not verified yet.
-- **Before submitting:** a load test (k6 or Artillery) with 5,000 sockets, realistic rooms and
-  idle cycles, at `app=1` and `app=3`. Check delivery under 3 s and presence under 2 s.
+- **Before submitting:** a load test with 5,000 sockets, realistic rooms and idle cycles, at
+  `app=1` and `app=3`. Check delivery under 3 s and presence under 2 s.
+  Scripts are in `e2e/load/` (Node + socket.io-client, not k6, because k6 has no Socket.IO client):
+  `npm run load:seed` (5,000 users with sessions, rooms, friends and direct chats, inserted with
+  `psql` because registration is rate limited), `npm run load:run` (prints PASS/FAIL against those
+  goals), `npm run load:clean`.
+  Results (2026-11-30, whole stack + load generator on one Mac, 5,000 users, ~30 msg/s,
+  ~9,000 deliveries/s):
+  - `app=1` fails: the Node event loop saturates (~115% CPU), queues grow, delivery p99 44 s.
+    Profile: ~25% websocket frame writes, ~19% drizzle query building, 13.5% presence `flush()`
+    (membership + friends query per batch, ~13 emits per change), 12% `message:send`.
+  - `app=3` passes: delivery p99 2.2 s (p50 35 ms), presence p99 1.5 s, 0 send errors, 100% delivered.
+    Postgres peaks at ~150% CPU and is the next limit.
+  - nginx's default `worker_connections 1024` refused sockets well below 5,000 (each proxied
+    websocket holds 2); raised to 16384 in `nginx/nginx.main.conf`.
+  Cheapest next wins: cache each user's chats/friends for presence `flush()` in Redis, and build the
+  `message:new` DTO without re-reading the message.
 
 ## Testing
 

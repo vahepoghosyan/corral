@@ -10,8 +10,10 @@ Reel (1080×1920 MP4): [docs/demo/corral-reel.mp4](docs/demo/corral-reel.mp4) ·
 ## Run
 
 ```bash
-docker compose up --build
+docker compose up
 ```
+
+The first run builds the images. After pulling new code, use `docker compose up --build` to rebuild them.
 
 - App: http://localhost:8080
 - Mail inbox (password reset emails): http://localhost:8025
