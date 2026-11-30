@@ -29,6 +29,12 @@ test('friend request → accept → personal chat → ban freezes it for both', 
   await req.getByRole('button', { name: 'Accept' }).click();
   await expect(pb.getByRole('list', { name: 'Friends' })).toContainText(a.me!.username);
 
+  // b sits in a room of their own. The Chat page opens the first chat when none is chosen,
+  // and the new dialog would be b's only chat: it would open and be read at once.
+  const room = await b.json<{ id: string; title: string }>(b.post('/rooms', { name: `uic-${uniq()}`, visibility: 'public' }));
+  await pb.goto(`/?chat=${room.id}`);
+  await expect(pb.getByRole('heading', { level: 2, name: `#${room.title}` })).toBeVisible();
+
   // Both have each other in the sidebar, with presence; a opens the dialog from there.
   await topMenu(pa).getByRole('link', { name: 'Chat' }).click();
   await expect(contactPresence(pa, b.me!.username)).toHaveAttribute('aria-label', 'online');
@@ -38,7 +44,6 @@ test('friend request → accept → personal chat → ban freezes it for both', 
   await send(pa, hi);
 
   // b gets an unread badge next to the contact, opens it, badge clears.
-  await topMenu(pb).getByRole('link', { name: 'Chat' }).click();
   const bContact = sidebar(pb).getByRole('list', { name: 'Contacts' }).getByRole('listitem').filter({ hasText: a.me!.username });
   await expect(bContact).toContainText('1 unread');
   await bContact.getByRole('link').click();

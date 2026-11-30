@@ -87,8 +87,13 @@ export function AppDataProvider({ me, children }: { me: MeDto; children: ReactNo
 
   // Presence in fetched lists is a snapshot: merge it only when the list is fetched
   // (merging on every state change overwrote newer live statuses).
+  // Several events can start a reload at once; only the newest request's answer is applied,
+  // so an older snapshot that arrives late never overwrites a newer one.
+  const chatsRequest = useRef(0);
   const reloadChats = useCallback(() => {
+    const request = ++chatsRequest.current;
     return api<ChatSummaryDto[]>('/chats').then((list) => {
+      if (request !== chatsRequest.current) return;
       setChats(list);
       mergePresence(list.flatMap((c) => (c.peer ? [{ userId: c.peer.id, status: c.peer.presence }] : [])));
     }, () => undefined);
@@ -129,6 +134,13 @@ export function AppDataProvider({ me, children }: { me: MeDto; children: ReactNo
     };
     const onMessage = (m: MessageDto) => {
       if (m.author?.id === me.id || m.chatId === activeChat.current) return;
+      // A chat we don't have yet (a dialog that was just created, a room just joined): the
+      // message can arrive before the reload started by `chat:membership` returns, and that
+      // reload may predate it. Fetch again so the counter comes from the server.
+      if (chatsRef.current && !chatsRef.current.some((c) => c.id === m.chatId)) {
+        void reloadChats();
+        return;
+      }
       setChats((list) => list?.map((c) => (c.id === m.chatId ? { ...c, unreadCount: c.unreadCount + 1 } : c)) ?? list);
     };
     const onDeleted = (p: { chatId: string }) => {
