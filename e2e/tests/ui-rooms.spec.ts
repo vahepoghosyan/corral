@@ -193,6 +193,23 @@ test('invite dialog suggests existing users as you type; members are not suggest
   await expect(d.getByRole('status')).toHaveText(`Invitation sent to ${member.me!.username}.`);
 });
 
+test('Manage room → Invitations: an invite error clears as soon as you type a new name', async ({ signIn }) => {
+  const o = await signIn(owner.me!.email, 'password123');
+  const name = `inverr-${uniq()}`;
+  await createRoom(o, name, 'Private');
+  await detailsPanel(o).getByRole('button', { name: 'Manage room' }).click();
+  const d = dialog(o, `Manage room: #${name}`);
+  await d.getByRole('tab', { name: 'Invitations' }).click();
+  const input = d.getByRole('combobox', { name: 'Invite by username' });
+
+  await input.fill(`nobody_${uniq()}`);
+  await d.getByRole('button', { name: 'Send invite' }).click();
+  await expect(d.getByRole('alert')).toHaveText('No user with this username');
+
+  await input.pressSequentially('x');
+  await expect(d.getByRole('alert')).toHaveCount(0);
+});
+
 test('room names in the public catalog are links: joined rooms open, others are joined and opened', async ({ signIn }) => {
   const o = await signIn(owner.me!.email, 'password123');
   const m = await signIn(member.me!.email, 'password123');
