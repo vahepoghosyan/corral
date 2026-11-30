@@ -12,5 +12,6 @@ COPY apps/web apps/web
 RUN npm run build -w @corral/web
 
 FROM nginx:1.27-alpine
+COPY nginx/nginx.main.conf /etc/nginx/nginx.conf
 COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
