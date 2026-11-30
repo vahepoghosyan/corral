@@ -122,7 +122,14 @@ export function ChatView({
   useEffect(() => {
     const onMessage = (m: MessageDto) => {
       if (m.chatId !== chat.id) return;
-      setItems((list) => (list?.some((i) => i.state === 'sent' && i.message.id === m.id) ? list : [...(list ?? []), sentItem(m)]));
+      setItems((list) => {
+        if (list?.some((i) => i.state === 'sent' && i.message.id === m.id)) return list;
+        // Our own message can arrive here before the send's ack: it takes over the oldest
+        // "sending…" row with the same text (keeping its key) instead of showing twice.
+        const own = m.author?.id === me.id ? list?.find((i) => i.state === 'pending' && i.message.body === m.body) : undefined;
+        if (own) return list!.map((i) => (i === own ? { ...sentItem(m), key: own.key } : i));
+        return [...(list ?? []), sentItem(m)];
+      });
       markRead(m.id);
     };
     const onUpdated = (m: MessageDto) => {
@@ -160,7 +167,7 @@ export function ChatView({
       socket.off('message:deleted', onDeleted);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [chat.id, markRead]);
+  }, [chat.id, markRead, me.id]);
 
   const loadOlder = useCallback(async () => {
     if (!nextBefore || loadingOlder) return;
@@ -207,10 +214,12 @@ export function ChatView({
           return list.map((i) => (i.key === optimistic.key ? { ...i, state: 'failed', error } : i));
         }
         // Keep the optimistic row's key: a new key would remount the row and the list would lose its bottom position.
-        const already = list.some((i) => i.state === 'sent' && i.message.id === res.data.id);
-        return already
-          ? list.filter((i) => i.key !== optimistic.key)
-          : list.map((i) => (i.key === optimistic.key ? { ...sentItem(res.data), key: optimistic.key } : i));
+        // The live message may have got here first: it took over a "sending…" row with the same
+        // text (usually this one) or, failing that, was added as its own row.
+        const isOurPendingRow = (i: Item) => i.key === optimistic.key && i.state === 'pending';
+        if (list.some((i) => i.state === 'sent' && i.message.id === res.data.id)) return list.filter((i) => !isOurPendingRow(i));
+        if (!list.some(isOurPendingRow)) return [...list, sentItem(res.data)]; // a twin took our row
+        return list.map((i) => (isOurPendingRow(i) ? { ...sentItem(res.data), key: optimistic.key } : i));
       });
     });
   };

@@ -145,6 +145,31 @@ test('a message sent before the history has loaded stays in the list (slow histo
   await expect(page.locator('[data-index]')).toHaveCount(1);
 });
 
+test('own message shows once when it arrives live before the send is acknowledged (slow ack)', async ({ signIn }) => {
+  const [a] = await registerUsers('uia', 1);
+  const room = await a.json<{ id: string; title: string }>(a.post('/rooms', { name: `ack-${uniq()}`, visibility: 'public' }));
+  const page = await signIn(a.me!.email, 'password123');
+  // Hold back Socket.IO acks ("43<id>[…]") from the server, so message:new always wins the race.
+  await page.context().routeWebSocket(/\/socket\.io\//, (ws) => {
+    const server = ws.connectToServer();
+    ws.onMessage((m) => server.send(m));
+    server.onMessage((m) => (typeof m === 'string' && m.startsWith('43') ? setTimeout(() => ws.send(m), 1500) : ws.send(m)));
+  });
+  await page.reload(); // reconnect the socket through the route
+  await sidebar(page).getByRole('link', { name: `#${room.title}`, exact: true }).click();
+  await expect(composer(page)).toBeEditable();
+
+  const text = `once ${uniq()}`;
+  await send(page, text);
+  const rows = page.locator('[data-index]').filter({ hasText: text });
+  // The live copy has arrived (no "sending…" left) while the ack is still held back…
+  await expect(rows.filter({ hasNotText: 'sending…' })).toHaveCount(1);
+  expect(await rows.count()).toBe(1); // …and it replaced the optimistic row instead of adding one.
+  await page.waitForTimeout(1700); // the ack arrives
+  await expect(rows).toHaveCount(1);
+  await expect(page.getByText('sending…')).toHaveCount(0);
+});
+
 test('layout: rooms and contacts on the left (collapsible, remembered), chat in the centre, details on the right', async ({ signIn }) => {
   const page = await signIn(demo('carol').email, demo('carol').password);
   await openChat(page, '#general');
