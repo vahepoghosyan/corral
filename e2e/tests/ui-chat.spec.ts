@@ -193,6 +193,9 @@ test('layout: rooms and contacts on the left (collapsible, remembered), chat in 
 
   // Narrow screens ignore the desktop collapse: one drawer with rooms, contacts and details.
   await page.setViewportSize({ width: 700, height: 800 });
+  // Wait for the narrow layout (details move into the drawer) before using the toggle:
+  // clicked while the page is still in desktop mode, it would expand the desktop column.
+  await expect(detailsPanel(page)).toBeHidden();
   await toggle.click();
   await expect(sidebar(page)).toBeVisible();
   await expect(detailsPanel(page)).toBeVisible();
@@ -200,6 +203,7 @@ test('layout: rooms and contacts on the left (collapsible, remembered), chat in 
   await expect(sidebar(page)).toBeHidden();
 
   await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(detailsPanel(page)).toBeVisible(); // desktop layout again
   await toggle.click();
   await expect(sidebar(page)).toBeVisible();
 });
