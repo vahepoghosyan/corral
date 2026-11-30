@@ -9,7 +9,7 @@ export function InviteForm({ room, memberIds = new Set<string>() }: { room: Room
   const [username, setUsername] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [excluded] = useState(() => memberIds);
-  const { error, pending, run } = useAction();
+  const { error, pending, run, setError } = useAction();
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,8 +31,10 @@ export function InviteForm({ room, memberIds = new Set<string>() }: { room: Room
               required
               value={username}
               onChange={(text) => {
+                // A new name starts fresh: drop the last result, error or success.
                 setUsername(text);
                 setSentTo(null);
+                setError(null);
               }}
               onPick={(u) => setUsername(u.username)}
               excludeIds={excluded}
